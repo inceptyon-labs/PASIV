@@ -13,3 +13,4 @@ dist/
 
 # Beans task files (local, per-machine)
 .beans/
+extras/skills/uranus-deploy/host.env

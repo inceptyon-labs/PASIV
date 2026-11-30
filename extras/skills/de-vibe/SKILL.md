@@ -1,6 +1,6 @@
 ---
 name: de-vibe
-description: Strip AI "tells" from a project so it reads like a human wrote it - strip invisible watermark characters and chatbot residue, de-slop public docs with the humanizer's tell catalog, gitignore AI config files, remove restate-the-code comments, scrub AI commit trailers. Use for "de-vibe", "devibe", "de-vibe-codify", "de-slop", "remove AI tells", "humanize docs", "de-watermark the repo".
+description: Strip AI "tells" from a project so it reads like a human wrote it - strip invisible watermark characters and chatbot residue, de-slop public docs with the humanizer's tell catalog, gitignore AI config files, remove restate-the-code and stale comments, turn hack-excuse comments into tasks, scrub AI commit trailers. Use for "de-vibe", "devibe", "de-vibe-codify", "de-slop", "remove AI tells", "humanize docs", "de-watermark the repo".
 model: opus
 user-invocable: true
 allowed-tools:
@@ -10,6 +10,7 @@ allowed-tools:
   - Edit
   - Glob
   - Grep
+  - Skill
   - AskUserQuestion
 ---
 
@@ -93,9 +94,14 @@ Read tracked source files (skip exclusion set). Classify each comment — this i
 - Banner / divider comments: `// ============`, `// ---- Section ----`, `/* SECTION */`
 - Docstrings that only echo the signature with no added information
 - Narration of obvious control flow
+- Stale: names a function, file, parameter or flag that is no longer in the repo, or describes behavior the code beside it no longer has. Confirm with a grep or by reading the code before classifying; a guess is not enough. If part of the comment is still true (the rationale holds, one name is outdated), keep it and list it in the wrap-up for a manual fix.
+
+**Propose a task, then removal (excuses):**
+- The comment admits a shortcut that code in this repo could fix: `hack for now`, `temporary`, `quick and dirty`, `TODO proper fix`, `FIXME`, `should really…`, `good enough for now`. Record the file:line, the comment text and the code it covers.
+- Not an excuse: a workaround for something outside the repo (upstream bug, API quirk, platform limit). That is a *why* comment; keep it. A `TODO` for a feature that doesn't exist yet is not an excuse either; leave it.
 
 **Always keep (never touch):**
-- *Why* comments — rationale, trade-offs, workarounds, "this looks wrong but…", links to issues/RFCs
+- *Why* comments — rationale, trade-offs, workarounds for external causes, "this looks wrong but…", links to issues/RFCs
 - Non-obvious logic, gotchas, units, invariants
 - Tool directives: `eslint-disable`, `# type: ignore`, `// @ts-`, `# noqa`, `#pragma`, `// nolint`, shebangs
 - License / copyright headers
@@ -138,7 +144,7 @@ de-vibe scan — <project>
 ─────────────────────────────────────
 MARKS      <n> zero-width, <n> exotic spaces, <n> residue, <n> curly  →  <files>  (<n> deliberate, kept)
 PROSE      <n> staging, <n> rhythm, <n> inflation, <n> formatting, <n> leftovers  →  README.md, docs/
-CODE       <n> restate comments, <n> banner comments    →  src/…
+CODE       <n> restate, <n> banner, <n> stale, <n> excuses (<n> tasks to file)  →  src/…
 GITIGNORE  <files> tracked, not ignored
 GIT        <n> commits with AI trailers
 ─────────────────────────────────────
@@ -170,6 +176,8 @@ Apply the humanizer's Pass 1 to each marked tell: rewrite the point directly, do
 
 ### Code
 Remove only the comments classified for removal in Phase 2. Delete the whole comment line (and a now-orphaned blank line); never alter the code itself. After editing a file, re-read the touched region to confirm code is intact.
+
+Excuses: file one task per hack before deleting its comment (comments describing the same hack share a task). **Use the Skill tool:** `pasiv:task-ops` with args `create "<fix, stated as the work to do>" "<file:line, the comment quoted, what the shortcut is and what the proper version needs>" "tech-debt" "task"`. It picks the backend from `.pasiv.yml`. Delete the comment only after the task comes back with an id. If `pasiv:task-ops` isn't available or the create fails, leave the comment in place and list it in the wrap-up. Don't fix the hack here.
 
 ### Gitignore
 Append a clearly-labeled block to `.gitignore`:
@@ -223,7 +231,7 @@ For *future* commits, note that they should drop the trailers going forward (e.g
 
 ## Phase 5: Wrap
 
-Summarize what changed per category, list anything skipped and why (e.g. comments kept because ambiguous), and print the suggested commit/push commands without executing them. Remind the user to eyeball the prose diffs — tone is subjective and a human should sign off.
+Summarize what changed per category, list anything skipped and why (e.g. comments kept because ambiguous, partly-stale comments needing a manual fix), list each task filed for an excuse with its id and file:line, and print the suggested commit/push commands without executing them. Remind the user to eyeball the prose diffs — tone is subjective and a human should sign off.
 
 ---
 

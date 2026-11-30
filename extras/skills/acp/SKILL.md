@@ -20,6 +20,7 @@ allowed-tools:
   - Bash(cat .deploy)
   - Bash(deploy:*)
   - Bash(~/bin/deploy:*)
+  - Bash(./scripts/deploy.sh)
 ---
 
 # acp: add, commit, push
@@ -62,10 +63,16 @@ Only when the user names a scope (`acp dashboard only`, `commit the testing chan
 ## Deploy
 
 Only when the push succeeded, the branch is `main` or `master`, and the repo root has a `.deploy`
-file: run `cat .deploy`, then `deploy <name>` with the name typed literally (plain `deploy` if the
-file is empty; it defaults to the repo directory name). Don't use `deploy $(cat .deploy)`, since
-command substitution doesn't match the permission pattern. This ships the pushed HEAD to Uranus;
-see the `uranus-deploy` skill.
+file: run `cat .deploy`.
+
+- It holds a path starting with `./` (such as `./scripts/deploy.sh`): run that script from the repo
+  root, typed literally. The repo deploys somewhere other than Uranus, such as a Pi on the LAN.
+- Otherwise: `deploy <name>` with the name typed literally (plain `deploy` if the file is empty; it
+  defaults to the repo directory name). This ships the pushed HEAD to Uranus; see the
+  `uranus-deploy` skill.
+
+Don't use `deploy $(cat .deploy)` or `$(cat .deploy)`, since command substitution doesn't match the
+permission pattern.
 
 ## Safety Blockers
 

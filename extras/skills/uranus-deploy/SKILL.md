@@ -12,7 +12,7 @@ only builds and runs.
 
 ## Host config (read first)
 
-Host details stay out of this repo. Read `.env` next to this `SKILL.md` before running anything:
+Host details stay out of this repo. Read `host.env` next to this `SKILL.md` before running anything:
 
 | Variable | Meaning |
 |---|---|
@@ -20,12 +20,12 @@ Host details stay out of this repo. Read `.env` next to this `SKILL.md` before r
 | `URANUS_SSH` | SSH target, `user@host` |
 | `URANUS_GIT_ROOT` | Directory on the box that holds the bare git repos |
 | `URANUS_INVENTORY` | Private file listing the services on this pattern, their ports, reference compose files and FolderView3 folders |
-| `URANUS_DEPLOY_SRC` | Local source of truth for the box's `deploy.sh` |
+| `URANUS_DEPLOY_SRC` | Local checkout that is the source of truth for the box's `deploy.sh` and the Mac's `deploy`; its `install.sh` installs them, `install.sh --check` shows drift |
 
 Substitute the values into the commands below, or source the file in the same command
-(`set -a; . <skill-dir>/.env; set +a; ssh "$URANUS_SSH" ...`); shell state does not carry
-between calls. If `.env` is missing, copy `.env.example` to `.env` and ask the user for the
-values. Never write these values into this skill or into any public file.
+(`set -a; . <skill-dir>/host.env; set +a; ssh "$URANUS_SSH" ...`); shell state does not carry
+between calls. If `host.env` is missing, copy `host.env.example` to `host.env` and ask the user for the
+values. (It isn't named `.env` because agents are denied reading `.env*` files.) Never write these values into this skill or into any public file.
 
 Read `$URANUS_INVENTORY` before deploying a known service; its entry records the port and any
 quirks (sidecars, override networks, deploy timing).
@@ -35,7 +35,7 @@ quirks (sidecars, override networks, deploy timing).
 ```
 Mac: git archive HEAD  ──ssh──▶  Uranus: /mnt/user/appdata/<name>-src
                                           ├─ docker-compose.yml   (from the repo)
-                                          ├─ .env                 (per-host, preserved)
+                                          ├─ .env                 (from 1Password if imported, else preserved)
                                           ├─ docker-compose.override.yml (per-host wiring, preserved)
                                           └─ data/                (bind-mounted state, preserved)
                                  then: docker compose up -d --build
@@ -44,9 +44,20 @@ Mac: git archive HEAD  ──ssh──▶  Uranus: /mnt/user/appdata/<name>-src
 - **Mac command:** `~/bin/deploy [name]` (name defaults to the repo directory). Ships committed
   `HEAD` only. `/acp` runs it automatically after pushing `main` when the repo has a `.deploy` marker file. `deploy --list`, `deploy --status [name]`, `deploy --up <name>` (rebuild without
   shipping).
-- **Box script:** `bash /boot/config/scripts/deploy.sh {receive|up|status|list}`. Lives on the
+- **Box script:** `bash /boot/config/scripts/deploy.sh {receive|up|up-env|status|list}`. `receive`
+  and `up-env` read a header line from stdin before anything else. Lives on the
   flash drive so it survives reboots; must be invoked via `bash` (flash is noexec). Log:
   `/mnt/user/appdata/deploy.log`. Each `<name>-src/.deployed` records the rev and time.
+- **`.env` from 1Password.** A service listed in `~/.config/env2op/uranus.json` has its box `.env`
+  stored in 1Password as a document (`uranus · <name> .env`, vault `Dev`), byte-for-byte, with
+  shared provider API keys as `{{ op://… }}` references. `deploy` (and `deploy --up`) resolves it
+  on the Mac, in memory, before connecting, and aborts if 1Password can't be read. The box backs
+  up the current file to `/mnt/user/appdata/.env-backups/<name>/` (last 10) and installs the new
+  one with the new tree, under a per-service lock. The first managed `.env` must match the box
+  file byte-for-byte, and later deploys refuse to overwrite a hand edit made on the box. Services
+  not in the list keep their box `.env` as before.
+  To change a value: edit the document, or the shared provider item, in 1Password, then
+  `deploy --up <name>`. Don't edit the box `.env` by hand.
 - **Icons.** After `up`, `deploy.sh` seeds `/var/lib/docker/unraid/images/<name>-icon.png` from the repo's `unraid-icon.png`, else from the icon label URL, and warns when neither exists.
   Unraid 7.3.1 only reads that cache for a container that has a `net.unraid.docker.icon` label:
   with no label it shows a grey "?" even when the cached file is there. Every container needs the
@@ -97,6 +108,8 @@ Read the tail of `deploy.log` or `ssh $URANUS_SSH 'cd /mnt/user/appdata/<name>-s
    EOF
    chmod 600 /mnt/user/appdata/<name>-src/.env'
    ```
+   Then move it into 1Password with `env2op uranus-import <name>`; from then on every deploy
+   carries it.
    Need the Nginx Proxy Manager network? Add `docker-compose.override.yml` there:
    ```yaml
    services:
@@ -126,16 +139,17 @@ ssh $URANUS_SSH 'docker inspect <name> --format "{{json .HostConfig.PortBindings
 ```
 
 Ports go into `.env`, non-default networks into the override file, bind mounts into the compose
-file. If the old container used a hand-made network that the compose file now declares by
+file, then `env2op uranus-import <name>`. If the old container used a hand-made network that the compose file now declares by
 `name:`, remove it first (`docker network rm <net>`) or compose refuses to adopt it.
 
 ## Rules
 
-- Never store secrets in the repo or paste them into chat; create `.env` on the box with a
-  heredoc or `docker inspect` redirect.
+- Never store secrets in the repo or paste them into chat. Create a new service's box `.env` with
+  a heredoc or `docker inspect` redirect, import it with `env2op uranus-import`, and after that
+  change values only in 1Password.
 - Never `docker pull` a registry image for these services; the image is built from the shipped
   tree. There is no GitHub Actions publish step and none should be added.
 - Deploy only committed work. If `deploy` warns about uncommitted changes, commit (or `/acp`)
   first.
-- Do not edit `/boot/config/scripts/deploy.sh` on the box directly; the source of truth is
-  `$URANUS_DEPLOY_SRC` (copy there on change, then `scp` it over).
+- Do not edit `/boot/config/scripts/deploy.sh` on the box or `~/bin/deploy` directly; the source of
+  truth is `$URANUS_DEPLOY_SRC` (change it there, then run its `install.sh`).

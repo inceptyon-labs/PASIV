@@ -25,6 +25,7 @@ allowed-tools:
   - Bash(cat .deploy)
   - Bash(deploy:*)
   - Bash(~/bin/deploy:*)
+  - Bash(./scripts/deploy.sh)
 ---
 
 # acpd: add, commit, push, merge to main, delete branch
@@ -75,10 +76,16 @@ of them, stop and report.
 
 ## Deploy
 
-Only when MAIN was pushed and the repo root has a `.deploy` file: run `cat .deploy`, then
-`deploy <name>` with the name typed literally (plain `deploy` if the file is empty; it defaults to
-the repo directory name). Don't use `deploy $(cat .deploy)`, since command substitution doesn't
-match the permission pattern. See the `uranus-deploy` skill.
+Only when MAIN was pushed and the repo root has a `.deploy` file: run `cat .deploy`.
+
+- It holds a path starting with `./` (such as `./scripts/deploy.sh`): run that script from the repo
+  root on MAIN, typed literally. The repo deploys somewhere other than Uranus, such as a Pi on the
+  LAN.
+- Otherwise: `deploy <name>` with the name typed literally (plain `deploy` if the file is empty; it
+  defaults to the repo directory name). See the `uranus-deploy` skill.
+
+Don't use `deploy $(cat .deploy)` or `$(cat .deploy)`, since command substitution doesn't match the
+permission pattern.
 
 ## Safety Blockers
 
