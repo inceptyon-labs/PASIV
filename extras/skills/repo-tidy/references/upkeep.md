@@ -31,11 +31,11 @@ changes no setting, and where a phase says to invoke another skill it prints "wo
 Start the ledger before Phase 1:
 
 ```bash
-bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy inventory readme agents-md internal-docs stale-docs doc-layout deploy hadolint diagram github-settings zizmor pinact gitleaks-setup scorecard logo tars wiki memory hygiene dead-code unused-assets clutter de-vibe secret-gate live-check --tools gitleaks trufflehog zizmor pinact hadolint scorecard gh sqlite3
+bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy inventory readme agents-md internal-docs stale-docs doc-layout deploy hadolint diagram github-settings about zizmor pinact gitleaks-setup scorecard logo tars wiki memory hygiene dead-code unused-assets clutter de-vibe secret-gate live-check --tools gitleaks trufflehog zizmor pinact hadolint scorecard gh sqlite3
 ```
 
 Checks by phase: 1 `inventory` · 2 `readme` · 3 `agents-md` · 3b `internal-docs` · 4
-`stale-docs` · 4b `doc-layout` · 5 `deploy`, `hadolint` · 5b `diagram` · 5c `github-settings`, `zizmor`, `pinact`,
+`stale-docs` · 4b `doc-layout` · 5 `deploy`, `hadolint` · 5b `diagram` · 5c `github-settings`, `about`, `zizmor`, `pinact`,
 `gitleaks-setup`, `scorecard` · 6 `logo` · 7 `tars` · 8 `wiki` · 9 `memory` · 10 `hygiene` · 10b
 `dead-code`, `unused-assets`, `clutter`, `de-vibe` · 11 `secret-gate`, `live-check`. Each
 dead-code analyzer records as its own `ran dead-code` with the tool name as the detail.
@@ -186,6 +186,10 @@ Read `references/github-security.md` and compare the repo against it:
 All of these are safe to apply. If a call is refused (no admin on the repo, plan doesn't include
 it), list it as a follow-up. Under `--report`, print the gaps only.
 
+**About panel:** SKILL.md § GitHub About panel. Fill in a missing or stale description, the
+website, and topics up to 6 to 12; record `about` with what changed, or `current`. A public repo
+flagged by the exposure check is a follow-up at the top of the summary, and gets no topics.
+
 Every GitHub repo with workflows gets the checks from `references/going-public.md` section 4:
 zizmor, the pinact check and the greps. Report zizmor findings as follow-ups with severity; don't
 rewrite workflow logic in this pass. Pinning is the one exception, because it does not change
@@ -307,6 +311,7 @@ nothing to report, and give each follow-up its own bullet:
 - **Wiki:** ~/memex/wiki/projects/<name>.md (dated note)
 - **Memory:** deleted audit-2026-08-21-findings (fixed, in AGENTS.md); kept 1
 - **Deployment:** on standard
+- **About:** description rewritten, website set, +5 topics (9 total)
 - **Security:** dependabot.yml (npm, github-actions), secret scanning on, ruleset, 3 actions pinned, zizmor 1 High, gate clean
 - **Scorecard:** 2.5/10 before this pass (rerun after the push)
 - **Diagram:** refreshed, re-pinned to <sha>

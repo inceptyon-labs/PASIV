@@ -21,7 +21,7 @@ write nothing.
 Start the ledger before Phase 1:
 
 ```bash
-bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy/first-push preflight secret-gate live-check going-public osv-scanner zizmor pinact gitignore internal-docs gitleaks-hook hadolint tars secret-gate-final github-settings --tools gitleaks trufflehog zizmor pinact osv-scanner hadolint gh
+bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy/first-push preflight secret-gate live-check going-public osv-scanner zizmor pinact gitignore internal-docs gitleaks-hook hadolint tars secret-gate-final github-settings about --tools gitleaks trufflehog zizmor pinact osv-scanner hadolint gh
 ```
 
 Where each is recorded: `preflight` Phase 1 · `secret-gate`, `live-check` Phase 2 (or
@@ -122,7 +122,9 @@ CONTRIBUTING.md, issue templates, PR template) | No (skip contribution scaffoldi
 
 **Question 4 — Repo description:** Draft a one-line description (≤350 chars, GitHub's limit)
 from the scan. Present it and offer: use as-is | edit it (user provides text) | generate 3
-alternatives to choose from
+alternatives to choose from. For a GitHub destination, show the website and 6 to 12 topics
+drafted per `references/github-about.md` section 1 under it in the same question; they go into
+Phase 6's commands without a separate question.
 
 **Question 5 — Logo / banner:** Already have one (provide path) | Generate with Codex | Skip
 
@@ -399,17 +401,20 @@ Build from the manifest:
 gh repo create <owner>/<name> \
   --<public|private> \
   --description "<description>" \
+  --homepage "<website, omit the flag if none>" \
   --source=. \
   --remote=origin \
   --push
 ```
 
-If topics were inferred from the stack (e.g., `react`, `fastify`, `postgres`, `docker`), suggest
-a follow-up:
+Then the topics from Question 4 (`references/github-about.md`; 6 to 12, not just the stack):
 
 ```bash
-gh repo edit <owner>/<name> --add-topic <t1>,<t2>,<t3>
+gh repo edit <owner>/<name> --add-topic <t1>,<t2>,<t3>,...
 ```
+
+For a visibility flip of an existing repo, check its current About panel the same way and print
+the edit for whatever is missing.
 
 If the local branch is not `main`, put `git branch -M main` ahead of the create command. After a
 Public push, `git ls-remote --heads origin` should list only the branch that was meant to go out.
@@ -467,7 +472,7 @@ After printing the command block, ask with `AskUserQuestion`:
 
 **Question — Run setup commands?** "Run the commands above now?"
 - **Run them now** — execute the destination block (`gh repo create …` / the visibility flip /
-  the Unraid SSH block), then the topic edit if one was suggested, then the GitHub security
+  the Unraid SSH block), then the topic edit, then the GitHub security
   settings. Report each command's output. GitGuardian enrollment is browser-based and always
   stays manual.
 - **I'll run them myself** — end with: "Review the artifacts, then run the commands above when

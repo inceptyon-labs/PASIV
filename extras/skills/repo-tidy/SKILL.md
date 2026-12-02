@@ -1,6 +1,6 @@
 ---
 name: repo-tidy
-description: Get a repo ready for its first push, or bring an existing one back in line. First push - README, LICENSE, CONTRIBUTING, SECURITY, CHANGELOG, .github templates, Dependabot, secret gate, gh repo create, going public. Both modes untrack and gitignore internal docs (specs, PRDs, plans, designs, decisions, handoffs, scans). Upkeep - verify the README against disk, audit AGENTS.md, archive stale docs, gather docs into docs/, remove proven-dead files, flag unused assets and clutter, check the deployment standard, GitHub security settings and Scorecard, refresh the Archify diagram, logo, TARS record, memex wiki and Claude memory, then commit. Use for "repo ready", "prep for github", "first push", "make this repo public", "tidy repo", "repo tidy", "clean up this repo", "bring this project up to date", "housekeeping pass", "is this repo current".
+description: Get a repo ready for its first push, or bring an existing one back in line. First push - README, LICENSE, CONTRIBUTING, SECURITY, CHANGELOG, .github templates, Dependabot, secret gate, gh repo create, going public. Both modes untrack and gitignore internal docs (specs, PRDs, plans, designs, decisions, handoffs, scans). Upkeep - verify the README against disk, audit AGENTS.md, archive stale docs, gather docs into docs/, remove proven-dead files, flag unused assets and clutter, check the deployment standard, GitHub security settings and Scorecard, refresh the Archify diagram, logo, TARS record, memex wiki and Claude memory, fill in the GitHub About panel (description, website, topics), then commit. Use for "repo ready", "prep for github", "first push", "make this repo public", "tidy repo", "repo tidy", "clean up this repo", "bring this project up to date", "housekeeping pass", "is this repo current", "set github topics", "fix the about panel on all my repos".
 model: opus
 user-invocable: true
 allowed-tools:
@@ -29,7 +29,10 @@ target's code, and this one builds and installs.
 
 **Input:** $ARGUMENTS — an optional mode word and flags:
 - `ready` / `first push` → first push. `public` / `make public` → first push, including the
-  visibility flip of an existing private GitHub repo. `tidy` / `upkeep` → upkeep.
+  visibility flip of an existing private GitHub repo. `tidy` / `upkeep` → upkeep. `about` → only
+  SKILL.md § GitHub About panel for this repo; `about --all` → the same for every public repo
+  the user owns (`references/github-about.md` section 4). Neither commits anything or keeps a run
+  report; end with the per-repo lines that file asks for.
 - `--report` (alias `--dry-run`): scan and print the plan, change nothing. Read-only checks still run.
 - Upkeep only: `--skip-deploy`, `--skip-diagram`, `--skip-memory`, `--skip-dead-code` (the
   analyzer and build part; the clutter check still runs), `--no-commit` (stop before `/acp`).
@@ -183,6 +186,13 @@ Skip silently if `~/.tars/tars.db` doesn't exist. No row for this path → follo
 command, production URL, start command, framework, database, icon path, description), refresh
 stale custom fields, keep everything else. Never write `project_secrets`. Warn if the desktop app
 is running (`pgrep -fl tars-app || true`); it rereads the row on restart or on reopening the project.
+
+### GitHub About panel
+
+GitHub remotes only. Every repo gets a description, its website if it has one, and 6 to 12
+topics, built per `references/github-about.md`. A public repo first passes that file's
+exposure check (section 3); a repo it flags gets no topics, and the recommendation to make it
+private goes in the summary. These are settings, not files, so they apply without a commit.
 
 ### Logo placement
 
