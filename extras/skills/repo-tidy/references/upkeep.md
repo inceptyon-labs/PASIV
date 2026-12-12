@@ -31,16 +31,16 @@ changes no setting, and where a phase says to invoke another skill it prints "wo
 Start the ledger before Phase 1:
 
 ```bash
-bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy inventory readme agents-md internal-docs stale-docs doc-layout deploy hadolint diagram github-settings about zizmor pinact gitleaks-setup scorecard logo tars wiki memory hygiene dead-code unused-assets clutter de-vibe secret-gate live-check --tools gitleaks trufflehog zizmor pinact hadolint scorecard gh sqlite3
+bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy inventory readme agents-md internal-docs stale-docs doc-layout deploy hadolint issue-closeout diagram github-settings about zizmor pinact gitleaks-setup scorecard logo tars wiki memory hygiene dead-code unused-assets clutter de-vibe secret-gate live-check --tools gitleaks trufflehog zizmor pinact hadolint scorecard gh sqlite3
 ```
 
 Checks by phase: 1 `inventory` · 2 `readme` · 3 `agents-md` · 3b `internal-docs` · 4
-`stale-docs` · 4b `doc-layout` · 5 `deploy`, `hadolint` · 5b `diagram` · 5c `github-settings`, `about`, `zizmor`, `pinact`,
+`stale-docs` · 4b `doc-layout` · 5 `deploy`, `hadolint`, `issue-closeout` · 5b `diagram` · 5c `github-settings`, `about`, `zizmor`, `pinact`,
 `gitleaks-setup`, `scorecard` · 6 `logo` · 7 `tars` · 8 `wiki` · 9 `memory` · 10 `hygiene` · 10b
 `dead-code`, `unused-assets`, `clutter`, `de-vibe` · 11 `secret-gate`, `live-check`. Each
 dead-code analyzer records as its own `ran dead-code` with the tool name as the detail.
 Deliberate skips here: a `--skip-*` flag, not a GitHub repo, no Dockerfile, no workflows, gate
-passed so no `live-check`.
+passed so no `live-check`, no release script or no GitHub remote so no `issue-closeout`.
 
 ## Phase 1: Inventory (facts only, no edits)
 
@@ -162,6 +162,14 @@ channel; nothing to change on disk.
 
 **No deployment**: say so and move on.
 
+**Issue close-out**, GitHub remotes with a release or deploy script (`scripts/deploy.sh`,
+`release.sh`, `publish.sh`, a Fastfile lane, a `release` package script): read
+`references/issue-closeout.md`. The production path should comment on and close the issues the
+release fixes, with the version. Missing: copy `assets/close-shipped-issues.sh` into the project,
+add the call and the AGENTS.md line per that file, and dry-run it. Record
+`RUNLOG done issue-closeout "<added to <script>, or current>"`, or a skip with the reason (no
+release script, no GitHub remote, no version tags on a service deployed with `deploy`).
+
 ## Phase 5b: Architecture diagram
 
 Skip under `--skip-diagram`. Read `references/architecture-diagram.md`. Use it to decide whether
@@ -182,6 +190,8 @@ Read `references/github-security.md` and compare the repo against it:
   CodeQL default setup `not-configured`: enable each
 - default `GITHUB_TOKEN` permission is `write`: set it to `read` only if every workflow has its
   own `permissions:` block; otherwise list the workflows that lack one as a follow-up
+- the user isn't watching the repo, or has it ignored: watch it (section 3), public and private.
+  An intake that files issues with the user's own token and sends no other alert is a follow-up
 
 All of these are safe to apply. If a call is refused (no admin on the repo, plan doesn't include
 it), list it as a follow-up. Under `--report`, print the gaps only.

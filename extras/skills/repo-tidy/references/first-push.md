@@ -21,15 +21,15 @@ write nothing.
 Start the ledger before Phase 1:
 
 ```bash
-bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy/first-push preflight secret-gate live-check going-public osv-scanner zizmor pinact gitignore internal-docs gitleaks-hook hadolint tars secret-gate-final github-settings about --tools gitleaks trufflehog zizmor pinact osv-scanner hadolint gh
+bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy/first-push preflight secret-gate live-check going-public osv-scanner zizmor pinact gitignore internal-docs gitleaks-hook hadolint issue-closeout tars secret-gate-final github-settings about --tools gitleaks trufflehog zizmor pinact osv-scanner hadolint gh
 ```
 
 Where each is recorded: `preflight` Phase 1 · `secret-gate`, `live-check` Phase 2 (or
 `references/going-public.md` section 1 for Public) · `going-public`, `osv-scanner` going-public
 sections 2–3 · `zizmor`, `pinact` going-public section 4 or 4h · `gitignore`, `internal-docs` 4i ·
-`gitleaks-hook` 4k · `hadolint` 4n · `tars` 4m · `secret-gate-final`, `github-settings` Phase 6.
+`gitleaks-hook` 4k · `hadolint` 4n · `issue-closeout` 4p · `tars` 4m · `secret-gate-final`, `github-settings` Phase 6.
 Deliberate skips here: private destination so no going-public, gate clean so no `live-check`,
-no workflows, Question 9 = No, no TARS db, the user runs Phase 6 themselves.
+no workflows, Question 9 = No, no release script, no TARS db, the user runs Phase 6 themselves.
 
 ## Phase 1: Preflight
 
@@ -333,6 +333,13 @@ and confirm it lands in the build output the Dockerfile copies.
 
 Do not create anything on the box here; Phase 6 covers that.
 
+### 4p. Issue close-out (GitHub destinations with a release script)
+
+A project that already has a release or deploy script gets the close-out per
+`references/issue-closeout.md`: copy `assets/close-shipped-issues.sh`, add the call to the
+production path, add the commit-convention line to AGENTS.md. No question needed. No release
+script yet: record a skip; upkeep adds it once one exists.
+
 ### 4m. Register with TARS
 
 SKILL.md § TARS.
@@ -422,7 +429,9 @@ Public push, `git ls-remote --heads origin` should list only the branch that was
 Then print the security settings from `references/github-security.md` section 2, starting with
 the line `R=<owner>/<name>` that the commands use: Dependabot alerts, security updates and the
 read-only default token for every repo; secret scanning, push protection, private vulnerability
-reporting, the default-branch ruleset and CodeQL default setup for **Public** only. If Phase 1
+reporting, the default-branch ruleset and CodeQL default setup for **Public** only. End the block
+with the watch command from section 3 (`gh api -X PUT repos/$R/subscription -F subscribed=true -F
+ignored=false`), for every GitHub destination, so issues from other people notify the user. If Phase 1
 found an existing `origin` and `gh repo create` is skipped, still print them for that repo. For a
 visibility flip, print the flip command from `references/going-public.md` section 5 first.
 

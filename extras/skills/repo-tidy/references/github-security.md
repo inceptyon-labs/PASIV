@@ -1,4 +1,4 @@
-# GitHub dependency and secret monitoring (Phase 4o + Phase 6)
+# GitHub dependency and secret monitoring, and watching (Phase 4o + Phase 6)
 
 The standard for every repo hosted on GitHub. `repo-tidy` applies it on first push and checks existing repos against it. None of it applies to a non-GitHub remote.
 
@@ -117,3 +117,19 @@ gh api "repos/$R/dependabot/alerts?state=open" --jq length
 ```
 
 Report what these return. A 404 from the secret-scanning call means scanning is disabled on the repo, not that there are no alerts. Don't resolve an alert without reading the flagged line.
+
+## 3. Watching (issue notifications)
+
+The user has to watch every repo they own, or a stranger's issue arrives with no notification. GitHub doesn't always watch a repo for its creator, especially one created in an organization, so check it on every repo, public and private:
+
+```bash
+w=$(gh api repos/$R/subscription --jq 'if .ignored then "ignored" else "watching" end' 2>/dev/null) || w="not watching"; echo "$w"   # 404 = not watching
+```
+
+Not watching, or ignored: watch it. Safe to apply; it changes only the user's own notifications:
+
+```bash
+gh api -X PUT repos/$R/subscription -F subscribed=true -F ignored=false
+```
+
+GitHub never notifies anyone about their own activity, so watching doesn't help with issues filed **with the user's own token**: a feedback form, crash reporter or bot that posts through a personal access token. Look for one in the repo or a sibling intake repo (`grep -rE "api\.github\.com/repos/.*issues|/issues\`" --include=*.ts --include=*.js --include=*.py --include=*.swift`). If one exists and doesn't also alert the user some other way (an email, a push), list it as a follow-up: the fix is an email from the intake itself, as `gargantua-feedback` does through Cloudflare's `send_email` binding to a verified Email Routing address.
