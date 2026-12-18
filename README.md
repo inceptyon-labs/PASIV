@@ -58,7 +58,7 @@ Prefer a UI? Use [**TARS**](https://github.com/inceptyon-labs/TARS), a visual pl
 
 ```bash
 # Initialize PASIV in your project (interactive setup)
-/pasiv init
+/pasiv-init
 
 # Refine a vague idea into a design
 /brainstorm
@@ -83,7 +83,7 @@ Prefer a UI? Use [**TARS**](https://github.com/inceptyon-labs/TARS), a visual pl
 
 > *"You need the simplest version of the idea."*
 
-Run `/pasiv init` to configure PASIV for your project. The interactive wizard:
+Run `/pasiv-init` to configure PASIV for your project. The interactive wizard:
 
 1. **Chooses your task backend**: GitHub Issues, Beans, or local markdown
 2. **Configures project board** (GitHub) or hooks (Beans)
@@ -93,7 +93,7 @@ Run `/pasiv init` to configure PASIV for your project. The interactive wizard:
 6. **Appends PASIV rules to `CLAUDE.md`**: session start behavior, rules, directory map
 7. **Configures a design system** (frontend projects): discovers an existing doc, creates a starter from your codebase's tokens, or records the path you point it at
 
-**Already configured?** Re-running `/pasiv init` offers **Update** mode: it asks only about settings missing from your current `.pasiv.yml` (new features since your last init) and patches them in. Custom keys like `model_routing` and `review.profiles` are untouched.
+**Already configured?** Re-running `/pasiv-init` offers **Update** mode: it asks only about settings missing from your current `.pasiv.yml` (new features since your last init) and patches them in. Custom keys like `model_routing` and `review.profiles` are untouched.
 
 ### Task backends
 
@@ -105,7 +105,7 @@ PASIV supports pluggable task backends. Choose the one that fits your workflow:
 | **Beans** | Solo devs, agent-native, version-controlled | `.beans/` flat files | `beans` CLI |
 | **Local Markdown** | Zero dependencies, simple projects | `docs/tasks/` files | None |
 
-No `.pasiv.yml` defaults to Local Markdown (zero-dependency). GitHub and Beans are opt-in via `/pasiv init` or `.pasiv.yml`.
+No `.pasiv.yml` defaults to Local Markdown (zero-dependency). GitHub and Beans are opt-in via `/pasiv-init` or `.pasiv.yml`.
 
 ## Issue type hierarchy
 
@@ -119,7 +119,7 @@ No `.pasiv.yml` defaults to Local Markdown (zero-dependency). GitHub and Beans a
 
 | Command | Creates | Description |
 |---------|---------|-------------|
-| `/pasiv init` | Config | Interactive setup wizard |
+| `/pasiv-init` | Config | Interactive setup wizard |
 | `/brainstorm` | Design doc | Socratic dialogue to refine ideas |
 | `/brainstorm doc.md` | Design doc | Stress-test existing document |
 | `/issue` | Task | Create single work item |
@@ -146,7 +146,7 @@ Choose your entry point based on what you have:
 | Clear requirements | `/backlog spec.md` | → issues → `/kick` |
 | Single task | `/issue` | → `/kick 42` |
 | Existing issue | `/kick 42` | (inline planning) |
-| New project | `/pasiv init` | → configured and ready |
+| New project | `/pasiv-init` | → configured and ready |
 | End of session | `/handoff` | → context preserved |
 
 ## Flow diagram
@@ -237,7 +237,7 @@ Socratic design refinement: turn vague ideas into validated designs before writi
 9. **Implementation** (Opus writes RED tests in-context; a fresh Sonnet implementer subagent does GREEN, which keeps the coordinator lean; the next independent task's RED gets written while the current implementer runs, and fully independent tasks can run in parallel worktrees)
 10. Run tests (systematic debugging if failures)
 11. **Code review** (review profile, based on selection)
-12. **Verification gate** (checks run concurrently; Haiku fixes simple issues, escalates complex to Opus)
+12. **Verification gate** (checks run concurrently; Sonnet fixes simple issues, escalates complex to Opus)
 13. Check off acceptance criteria
 14. **Write handoff** (if parent issue with remaining tasks)
 15. Merge to main, move to **Done**, close the task, then the opt-in per-model token report and auto-reflect
@@ -291,7 +291,7 @@ Pre-existing failures surface before your change lands, and the suite's run time
 
 Before merge, fresh evidence is required. All applicable checks run **concurrently** first, so wall-clock time is that of the slowest check; anything that fails is then fixed serially with **smart escalation**:
 
-**Haiku handles:**
+**Sonnet handles:**
 - Running all checks (tests, build, lint, typecheck)
 - Simple fixes (syntax errors, missing imports, lint auto-fixes)
 - Max 2 simple fix attempts per check
@@ -305,13 +305,13 @@ Before merge, fresh evidence is required. All applicable checks run **concurrent
 
 | Check | How It Works |
 |-------|--------------|
-| Tests | Haiku runs → tries simple fixes → escalates to Opus if needed |
+| Tests | Sonnet runs → tries simple fixes → escalates to Opus if needed |
 | Build | Same strategy: simple fixes first, escalate if complex |
-| Lint | Haiku auto-fixes (usually works) |
+| Lint | Sonnet auto-fixes (usually works) |
 | TypeCheck | Simple types first, escalate if complex |
 | Smoke | Opt-in: runs `verify.command` from `.pasiv.yml` if configured |
 
-**UI verification (opt-in):** with `workflow.ui_verify: true`, frontend and mobile tasks get driven in the running app (launch, exercise the change, screenshot) before the gate. Enable per project in `/pasiv init`.
+**UI verification (opt-in):** with `workflow.ui_verify: true`, frontend and mobile tasks get driven in the running app (launch, exercise the change, screenshot) before the gate. Enable per project in `/pasiv-init`.
 
 ### Parallelism
 
@@ -466,7 +466,7 @@ When `/kick` processes an issue labeled `area:frontend` or `area:mobile`, it loa
 1. `.pasiv.yml` `design.system: <path>`, pointing at any markdown doc
 2. Common locations: `docs/design-system.md`, `design-system.md`, `DESIGN.md`, `.interface-design/system.md`
 
-**Setup:** `/pasiv init` (frontend = yes) discovers an existing doc and records its path, or offers to **create a starter** `docs/design-system.md` with token values pulled from your codebase (Tailwind theme, CSS variables, theme files), or lets you **point to a path**.
+**Setup:** `/pasiv-init` (frontend = yes) discovers an existing doc and records its path, or offers to **create a starter** `docs/design-system.md` with token values pulled from your codebase (Tailwind theme, CSS variables, theme files), or lets you **point to a path**.
 
 The [interface-design](https://github.com/Dammyjay93/interface-design) plugin is supported as an optional provider: if it is installed, PASIV offers its `init` and `audit` commands, but PASIV no longer requires it. See `docs/reference/design-system.md`.
 
@@ -474,7 +474,7 @@ The [interface-design](https://github.com/Dammyjay93/interface-design) plugin is
 
 ## Per-project configuration
 
-`/pasiv init` writes two things to your project:
+`/pasiv-init` writes two things to your project:
 
 ### `.pasiv.yml`
 
@@ -498,7 +498,7 @@ local:
   path: docs/tasks
 ```
 
-Workflow toggles and opt-in extras (written by `/pasiv init`, all extras default off):
+Workflow toggles and opt-in extras (written by `/pasiv-init`, all extras default off):
 
 ```yaml
 workflow:
@@ -541,7 +541,7 @@ This keeps PASIV context per-project. Projects without the PASIV section in `CLA
 
 > *"I bought the airline."*
 
-The flow runs on **Opus** as a lean coordinator that dispatches **Sonnet** subagents for the heavy work; helper operations run on **Haiku** in forked contexts:
+The flow runs on **Opus** as a lean coordinator that dispatches **Sonnet** subagents for the heavy work; helper operations also run on **Sonnet**, in forked contexts:
 
 | Skill | Model | Operations |
 |-------|-------|------------|
@@ -550,23 +550,23 @@ The flow runs on **Opus** as a lean coordinator that dispatches **Sonnet** subag
 | `execute` | Opus (coord) | writes RED in-context; dispatches a Sonnet implementer subagent for GREEN |
 | `review` | Opus (coord) | per-pass reviewer-subagent / codex dispatch by profile |
 | `finish` | Opus | completion summary, handoff, merge, close |
-| `git-ops` | Haiku | branch, commit, push, merge |
-| `task-ops` | Haiku | route to backend (issue-ops, beans-ops, local-ops) |
-| `issue-ops` | Haiku | GitHub issue CRUD |
-| `beans-ops` | Haiku | Beans flat-file CRUD |
-| `local-ops` | Haiku | Local markdown CRUD |
-| `project-ops` | Haiku | GitHub Project board operations |
-| `test-runner` | Haiku | run tests, parse results, report |
-| `handoff-ops` | Haiku | read/archive handoff files |
-| `verification` | Haiku → Opus | simple fixes (Haiku), complex debugging (Opus) |
+| `git-ops` | Sonnet | branch, commit, push, merge |
+| `task-ops` | Sonnet | route to backend (issue-ops, beans-ops, local-ops) |
+| `issue-ops` | Sonnet | GitHub issue CRUD |
+| `beans-ops` | Sonnet | Beans flat-file CRUD |
+| `local-ops` | Sonnet | Local markdown CRUD |
+| `project-ops` | Sonnet | GitHub Project board operations |
+| `test-runner` | Sonnet | run tests, parse results, report |
+| `handoff-ops` | Sonnet | read/archive handoff files |
+| `verification` | Sonnet → Opus | simple fixes (Sonnet), complex debugging (Opus) |
 
 **Split-model TDD**: the `execute` coordinator (Opus) writes RED tests; a fresh Sonnet implementer subagent does GREEN in an isolated context, so the whole session stays in the standard 200k context.
 
-**Optional tier routing**: `plan` tags tasks `mechanical`/`standard`/`frontier`; map them to per-host models in `.pasiv.yml` `model_routing` (e.g. mechanical to Haiku) and `execute` picks the cheapest-capable model per task. Dormant by default. See `docs/reference/model-optimization.md`.
+**Optional tier routing**: `plan` tags tasks `mechanical`/`standard`/`frontier`; map them to per-host models in `.pasiv.yml` `model_routing` (e.g. mechanical to Sonnet) and `execute` picks the cheapest-capable model per task. Dormant by default. See `docs/reference/model-optimization.md`.
 
 **Optional coordinator override**: when your plan exposes a frontier model above Opus, `models.coordinator` routes frontier-tier escalations and the built-in review passes to it. Delete the key when the model goes away and everything reverts.
 
-**Smart escalation**: Verification starts with Haiku for simple fixes, escalates to Opus only when needed. Implementer failures climb the model ladder with their failure evidence attached.
+**Smart escalation**: Verification starts with Sonnet for simple fixes, escalates to Opus only when needed. Implementer failures climb the model ladder with their failure evidence attached.
 
 **Token accounting (opt-in)**: `metrics.tokens: true` prints a per-model in/out/cache summary at finish and appends history to `docs/metrics/tokens.jsonl`. It parses session transcripts directly and spends no model tokens.
 
@@ -626,7 +626,7 @@ hooks/
 └── stop-guard.sh               # Stop: refuses to end the turn mid-/kick
 
 scripts/
-├── init.sh                     # Project initializer (called by /pasiv init)
+├── init.sh                     # Project initializer (called by /pasiv-init)
 ├── read-config.sh              # .pasiv.yml reader with defaults (kick Step 0)
 ├── kick-state.sh               # /kick turn-discipline state
 ├── verify-checks.sh            # Runs verification checks concurrently
@@ -634,7 +634,7 @@ scripts/
 └── superpowers-diff.sh         # Shows upstream superpowers changes since last look
 
 skills/
-├── pasiv-init/SKILL.md         # /pasiv init (setup wizard)
+├── pasiv-init/SKILL.md         # /pasiv-init (setup wizard)
 ├── brainstorm/SKILL.md         # /brainstorm (Dreamer)
 ├── issue/SKILL.md              # /issue (Forger)
 ├── parent/SKILL.md             # /parent (Forger)
@@ -648,20 +648,20 @@ skills/
 ├── finish/SKILL.md             # merge / handoff / close (Opus)
 │
 ├── handoff/SKILL.md            # /handoff (Fischer)
-├── handoff-ops/SKILL.md        # Handoff file management (Haiku)
+├── handoff-ops/SKILL.md        # Handoff file management (Sonnet)
 ├── reflect/SKILL.md            # /reflect (persist learnings to memory/skills)
 │
 ├── using-pasiv/SKILL.md        # Skill awareness guide
-├── verification/SKILL.md       # Verification gate (Haiku → Opus)
+├── verification/SKILL.md       # Verification gate (Sonnet → Opus)
 ├── systematic-debugging/SKILL.md # Debug methodology (Opus)
 │
-├── task-ops/SKILL.md           # Backend router (Haiku)
-├── issue-ops/SKILL.md          # GitHub backend (Haiku)
-├── beans-ops/SKILL.md          # Beans backend (Haiku)
-├── local-ops/SKILL.md          # Local markdown backend (Haiku)
-├── git-ops/SKILL.md            # Git operations (Haiku)
-├── project-ops/SKILL.md        # GitHub Project operations (Haiku)
-└── test-runner/SKILL.md        # Test execution (Haiku)
+├── task-ops/SKILL.md           # Backend router (Sonnet)
+├── issue-ops/SKILL.md          # GitHub backend (Sonnet)
+├── beans-ops/SKILL.md          # Beans backend (Sonnet)
+├── local-ops/SKILL.md          # Local markdown backend (Sonnet)
+├── git-ops/SKILL.md            # Git operations (Sonnet)
+├── project-ops/SKILL.md        # GitHub Project operations (Sonnet)
+└── test-runner/SKILL.md        # Test execution (Sonnet)
 
 extras/                         # pasiv-extras plugin — ad hoc utilities
 ├── .claude-plugin/plugin.json

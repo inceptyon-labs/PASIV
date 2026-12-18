@@ -1,7 +1,7 @@
 ---
 name: beans-ops
 description: Beans flat-file task backend. Requires `beans` CLI installed. Creates/manages .beans/ markdown files.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash
@@ -31,7 +31,7 @@ Read `.pasiv.yml` for beans settings:
 
 ## Status Mapping
 
-Normalize beans status in every return: `draft` → `open`, `in-progress` → `in-progress`, `completed`/`scrapped` → `closed`.
+Normalize beans status in every return: `draft`/`todo` → `open`, `in-progress` → `in-progress`, `completed`/`scrapped` → `closed`.
 
 ## Available Operations
 

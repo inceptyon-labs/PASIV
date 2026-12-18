@@ -1,6 +1,6 @@
 # Model optimization
 
-Simple operations run on Haiku in forked contexts to save tokens.
+Simple operations run on Sonnet in forked contexts to save tokens.
 
 ## Model-to-skill mapping
 
@@ -11,15 +11,15 @@ Simple operations run on Haiku in forked contexts to save tokens.
 | `execute` | Opus (coord) | writes RED in-context; dispatches a Sonnet implementer subagent for GREEN |
 | `review` | Opus (coord) | per-pass reviewer-subagent / codex dispatch by profile |
 | `finish` | Opus | completion summary, handoff, merge, close, cascade |
-| `git-ops` | Haiku | branch, commit, push, merge |
-| `issue-ops` | Haiku | create, close, check-off (GitHub backend) |
-| `task-ops` | Haiku | backend router for task CRUD |
-| `beans-ops` | Haiku | Beans flat-file backend |
-| `local-ops` | Haiku | Local markdown backend |
-| `project-ops` | Haiku | setup, add issue, move status |
-| `test-runner` | Haiku | run tests, parse results, report |
-| `handoff-ops` | Haiku | read/archive handoff files |
-| `verification` | Haiku → Opus | simple fixes (Haiku), complex debugging (Opus) |
+| `git-ops` | Sonnet | branch, commit, push, merge |
+| `issue-ops` | Sonnet | create, close, check-off (GitHub backend) |
+| `task-ops` | Sonnet | backend router for task CRUD |
+| `beans-ops` | Sonnet | Beans flat-file backend |
+| `local-ops` | Sonnet | Local markdown backend |
+| `project-ops` | Sonnet | setup, add issue, move status |
+| `test-runner` | Sonnet | run tests, parse results, report |
+| `handoff-ops` | Sonnet | read/archive handoff files |
+| `verification` | Sonnet → Opus | simple fixes (Sonnet), complex debugging (Opus) |
 
 ## Split-model TDD
 
@@ -29,7 +29,7 @@ Simple operations run on Haiku in forked contexts to save tokens.
 | GREEN (write code) | Sonnet (`execute`'s implementer subagent) | Constrained by test; cheaper model, isolated context |
 | REFACTOR | Sonnet (implementer subagent) | Tests guard against regressions |
 
-Smart escalation: verification starts with Haiku for simple fixes, escalates to Opus only when needed for complex debugging.
+Smart escalation: verification starts with Sonnet for simple fixes, escalates to Opus only when needed for complex debugging.
 
 ## Model tiers (optional routing)
 
@@ -37,7 +37,7 @@ Smart escalation: verification starts with Haiku for simple fixes, escalates to 
 
 ```yaml
 model_routing:
-  mechanical: { claude: haiku,  codex: <mini model> }   # 1–2 files, complete spec
+  mechanical: { claude: sonnet, codex: <mini model> }   # 1–2 files, complete spec
   standard:   { claude: sonnet, codex: <full model> }   # multi-file, integration
   frontier:   { claude: opus,   codex: <full model> }   # design judgment
 ```
@@ -47,7 +47,7 @@ model_routing:
 - Codex model IDs are whatever your Codex host exposes.
 - A BLOCKED implementer bumps one tier up and re-resolves. It never steps down silently.
 
-This lets a well-specified mechanical task run on **Haiku** (cheaper than the flat Sonnet) and keeps a plan portable across hosts. Reviews are **not** tier-routed, because the review profile already names each pass's model.
+This lets each tier run on its own model per host and keeps a plan portable across hosts. Reviews are **not** tier-routed, because the review profile already names each pass's model.
 
 Any model name your host exposes is valid in a routing slot, including a frontier model above Opus when one is available.
 

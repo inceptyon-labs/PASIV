@@ -54,7 +54,7 @@ If `WORKFLOW_TDD` is false: skip RED; the subagent implements to the AC and adds
 **3. GREEN — dispatch a fresh implementer subagent**
 
 Resolve the implementer model from the task's `modelTier`:
-- `.pasiv.yml` has a `model_routing` section → `model = model_routing[modelTier][host]`, where host is `claude` (`$CLAUDECODE` set) or `codex` (`$CODEX_*` set). E.g. `mechanical` → Haiku on Claude.
+- `.pasiv.yml` has a `model_routing` section → `model = model_routing[modelTier][host]`, where host is `claude` (`$CLAUDECODE` set) or `codex` (`$CODEX_*` set). E.g. `mechanical` → Sonnet on Claude.
 - `frontier` with no `model_routing` entry → `COORDINATOR_MODEL` if set (kick Step 0), else **Opus**.
 - Otherwise (default) → **Sonnet**.
 

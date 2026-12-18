@@ -68,7 +68,7 @@ The **baseline join** happens inside `execute` Step 0 (single-task flow) or once
 - **1** Display "Working on $IDENTIFIER: $ISSUE_TITLE".
 - **1.5** github backend: **Skill:** `project-ops` `setup` → `PROJECT_NUM`/`PROJECT_ID`, then `move-to-in-progress …`; if `PARENT_IDENTIFIER` (from get-context), move the parent to In Progress too.
 - **1.75** Sibling context came back with `get-context` — use its files/decisions/notes when planning.
-- **1.9** If `ISSUE_LABELS` has `area:frontend`/`area:mobile`: resolve the design system — `.pasiv.yml` `design.system` path if set, else the first of `docs/design-system.md`, `design-system.md`, `DESIGN.md`, `.interface-design/system.md` that exists. Found → read it → `DESIGN_SYSTEM`; reference its tokens/patterns during plan + execute. None → note "No design system found — `/pasiv init` can set one up" and continue.
+- **1.9** If `ISSUE_LABELS` has `area:frontend`/`area:mobile`: resolve the design system — `.pasiv.yml` `design.system` path if set, else the first of `docs/design-system.md`, `design-system.md`, `DESIGN.md`, `.interface-design/system.md` that exists. Found → read it → `DESIGN_SYSTEM`; reference its tokens/patterns during plan + execute. None → note "No design system found — `/pasiv-init` can set one up" and continue.
 
 ---
 
@@ -81,7 +81,7 @@ Invoke the step-skills in order. Each reads the session context above.
 1. **Skill:** `plan` — produces the plan, **displays it in the terminal**, gates approval, sets `REVIEW_PROFILE`, creates native tasks. Its marker `>>> PLAN COMPLETE <<<` flows straight into the next skill, same turn.
 2. **Skill:** `execute` — joins the baseline (Step 0.75) first, then you (Opus) write RED; a fresh Sonnet subagent does GREEN per task; format/lint; full suite. Marker: `>>> EXECUTE COMPLETE <<<`.
 3. **Skill:** `review` — runs `REVIEW_PROFILE` (skips itself if `WORKFLOW_REVIEW` false or profile `none`). Marker: `>>> REVIEW COMPLETE <<<`.
-4. **Verification gate:** if `WORKFLOW_VERIFICATION` true → mark the verification task `in_progress`; if `WORKFLOW_UI_VERIFY` true and `ISSUE_LABELS` has `area:frontend`/`area:mobile`, first drive the affected flow in the running app (launch, exercise the change, screenshot) and fix any regression you observe; then **Skill:** `verification` (Haiku→Opus escalation), mark `completed`. Else skip.
+4. **Verification gate:** if `WORKFLOW_VERIFICATION` true → mark the verification task `in_progress`; if `WORKFLOW_UI_VERIFY` true and `ISSUE_LABELS` has `area:frontend`/`area:mobile`, first drive the affected flow in the running app (launch, exercise the change, screenshot) and fix any regression you observe; then **Skill:** `verification` (Sonnet→Opus escalation), mark `completed`. Else skip.
 5. **Skill:** `finish` — completion summary, handoff, merge, close, parent cascade, report. Marker: `>>> FINISH COMPLETE <<<`.
 6. **Wrap-up audit:** if `TOKEN_REPORT` is true and the final report above does **not** contain a "Token usage" table, run it now and print the table verbatim:
 

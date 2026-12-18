@@ -1,7 +1,7 @@
 ---
 name: local-ops
 description: Local markdown file task backend. Stores tasks as markdown files in docs/tasks/. Zero dependencies.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash

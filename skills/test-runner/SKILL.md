@@ -1,7 +1,7 @@
 ---
 name: test-runner
 description: Test runner helper. Runs test suite and reports results. Used by /kick for initial baseline and verification gate.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash

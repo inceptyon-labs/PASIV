@@ -1,7 +1,7 @@
 ---
 name: issue
 description: Create a GitHub issue with size estimate and labels. Use for "create issue", "new issue", "add ticket", "add task", or any single trackable work item.
-model: haiku
+model: sonnet
 allowed-tools:
   - Bash
   - Read
@@ -14,7 +14,7 @@ Create a GitHub issue from a short description: $ARGUMENTS
 
 **This skill creates Tasks** — single work items that take hours to complete. Use `/parent` for Features (days/week), `/backlog` for Epics (weeks/months).
 
-**Helper skills (run with Haiku in forked context for efficiency):**
+**Helper skills (run with Sonnet in forked context for efficiency):**
 - `task-ops` - Task operations router (routes to correct backend)
 - `project-ops` - Project setup and adding issues (github backend only)
 

@@ -1,7 +1,7 @@
 ---
 name: verification
 description: Verification gate before completion claims. Ensures fresh evidence before merge or "done" claims. Used internally by /kick.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash
@@ -33,8 +33,8 @@ Exit 0 → all detected checks passed → write the report. Exit 1 → **fix the
 
 | Failure | Who fixes | How |
 |---------|-----------|-----|
-| Lint | You (Haiku), max 2 attempts | Run the linter's own fixer (`eslint --fix`, `swiftlint --fix`, etc.) on the **changed files only** — never hand-edit code to silence a rule. Commit `fix: lint` → re-run |
-| Simple: missing import, typo'd identifier, syntax error, obvious type annotation | You (Haiku), max 2 attempts per check | Fix (changed files only) → commit `fix: address simple <check> errors` → re-run |
+| Lint | You (Sonnet), max 2 attempts | Run the linter's own fixer (`eslint --fix`, `swiftlint --fix`, etc.) on the **changed files only** — never hand-edit code to silence a rule. Commit `fix: lint` → re-run |
+| Simple: missing import, typo'd identifier, syntax error, obvious type annotation | You (Sonnet), max 2 attempts per check | Fix (changed files only) → commit `fix: address simple <check> errors` → re-run |
 | Complex: logic errors, multiple failures with different causes, anything needing business-logic understanding | Escalate | **Skill:** `systematic-debugging` with the full failure output; it fixes and commits, then you re-run the check |
 
 Loop each check until it passes. Hard rules:

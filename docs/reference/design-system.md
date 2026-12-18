@@ -12,7 +12,7 @@ PASIV loads the project's design system whenever a `/kick` task is labeled `area
    ```
 
 2. No config → first existing of: `docs/design-system.md`, `design-system.md`, `DESIGN.md`, `.interface-design/system.md`.
-3. Nothing found → `/kick` notes "No design system found" and continues; `/pasiv init` can set one up.
+3. Nothing found → `/kick` notes "No design system found" and continues; `/pasiv-init` can set one up.
 
 ## What the doc should contain
 
@@ -30,8 +30,8 @@ Any format works; it's read as context, not parsed.
 
 ## Setup
 
-`/pasiv init` (frontend = yes) discovers an existing doc and records its path, or offers to create a starter `docs/design-system.md` with token values pulled from the codebase (Tailwind theme, CSS variables, theme files), or lets you point at any path.
+`/pasiv-init` (frontend = yes) discovers an existing doc and records its path, or offers to create a starter `docs/design-system.md` with token values pulled from the codebase (Tailwind theme, CSS variables, theme files), or lets you point at any path.
 
 ## Optional provider: interface-design
 
-The [interface-design](https://github.com/Dammyjay93/interface-design) plugin is supported but not required. If installed, `/pasiv init` offers `/interface-design:init` as the creation method, and `/interface-design:audit src/components` can verify code against the system. Its `.interface-design/system.md` is one of the discovered locations.
+The [interface-design](https://github.com/Dammyjay93/interface-design) plugin is supported but not required. If installed, `/pasiv-init` offers `/interface-design:init` as the creation method, and `/interface-design:audit src/components` can verify code against the system. Its `.interface-design/system.md` is one of the discovered locations.

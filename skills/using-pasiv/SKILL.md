@@ -6,7 +6,7 @@ user-invocable: false
 
 # Using PASIV Skills
 
-Internal skill reference. NOT user-invocable. Per-project PASIV rules are added to the project's CLAUDE.md by `/pasiv init`.
+Internal skill reference. NOT user-invocable. Per-project PASIV rules are added to the project's CLAUDE.md by `/pasiv-init`.
 
 ## Core Principle
 
@@ -57,11 +57,11 @@ When to use EnterPlanMode: only for ad-hoc work that does not fit any PASIV skil
 ### Setup
 | Skill | When to Use |
 |-------|-------------|
-| `/pasiv init` | Configure task backend (GitHub, Beans, or local markdown) |
+| `/pasiv-init` | Configure task backend (GitHub, Beans, or local markdown) |
 
 ## Task Backend
 
-PASIV supports pluggable task backends configured via `.pasiv.yml` in target project root. Default: local (zero-dependency); github/beans are opt-in. Run `/pasiv init` to configure.
+PASIV supports pluggable task backends configured via `.pasiv.yml` in target project root. Default: local (zero-dependency); github/beans are opt-in. Run `/pasiv-init` to configure.
 
 ## Decision Flow
 

@@ -1,7 +1,7 @@
 ---
 name: issue-ops
 description: GitHub issue operations helper. Create, update, close issues. Internal — called by /kick or /issue.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash

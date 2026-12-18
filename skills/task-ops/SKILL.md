@@ -1,7 +1,7 @@
 ---
 name: task-ops
 description: Task backend router. Reads .pasiv.yml, routes to github / beans / local. Use instead of issue-ops for task CRUD.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash

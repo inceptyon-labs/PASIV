@@ -1,7 +1,7 @@
 ---
 name: git-ops
 description: Git operations helper. Use for branch creation, commits, push, merge. Internal skill - typically called by /kick.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Bash

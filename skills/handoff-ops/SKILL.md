@@ -1,7 +1,7 @@
 ---
 name: handoff-ops
 description: Handoff file management helper. Read latest handoff, archive old ones.
-model: haiku
+model: sonnet
 context: fork
 allowed-tools:
   - Read
