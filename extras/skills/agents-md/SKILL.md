@@ -138,7 +138,8 @@ and before editing.
    If the two files both have content, diff the topics; parallel coverage means
    divergence is already underway. Consolidate into AGENTS.md. Exception:
    a repo whose AGENTS.md is loaded globally (`~/memex/AGENTS.md`, which
-   `~/.claude/CLAUDE.md` imports and `~/.codex/AGENTS.md` symlinks to)
+   `~/.claude/CLAUDE.md` imports and `bash ~/memex/scripts/sync_codex_agents.sh` builds into
+   `~/.codex/AGENTS.md`, a regular file with an added Codex section)
    keeps its project-specific content in CLAUDE.md.
 4. **Redundancy** — flag any line that restates the README, the global
    config, a manifest, or a directory listing. The test: "would an agent

@@ -108,7 +108,7 @@ Read the tail of `deploy.log` or `ssh $URANUS_SSH 'cd /mnt/user/appdata/<name>-s
    EOF
    chmod 600 /mnt/user/appdata/<name>-src/.env'
    ```
-   Then move it into 1Password with `env2op uranus-import <name>`; from then on every deploy
+   Then move it into 1Password with `tars env uranus-import <name>`; from then on every deploy
    carries it.
    Need the Nginx Proxy Manager network? Add `docker-compose.override.yml` there:
    ```yaml
@@ -139,13 +139,13 @@ ssh $URANUS_SSH 'docker inspect <name> --format "{{json .HostConfig.PortBindings
 ```
 
 Ports go into `.env`, non-default networks into the override file, bind mounts into the compose
-file, then `env2op uranus-import <name>`. If the old container used a hand-made network that the compose file now declares by
+file, then `tars env uranus-import <name>`. If the old container used a hand-made network that the compose file now declares by
 `name:`, remove it first (`docker network rm <net>`) or compose refuses to adopt it.
 
 ## Rules
 
 - Never store secrets in the repo or paste them into chat. Create a new service's box `.env` with
-  a heredoc or `docker inspect` redirect, import it with `env2op uranus-import`, and after that
+  a heredoc or `docker inspect` redirect, import it with `tars env uranus-import`, and after that
   change values only in 1Password.
 - Never `docker pull` a registry image for these services; the image is built from the shipped
   tree. There is no GitHub Actions publish step and none should be added.

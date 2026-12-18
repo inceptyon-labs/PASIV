@@ -91,9 +91,9 @@ Secrets:  clean ✓
 Then ask **only** the questions that can't be inferred. Use `AskUserQuestion` with
 multiple-choice where possible.
 
-**Question 1 — License:** MIT (most permissive, default for open source) | Apache-2.0
-(permissive + patent grant) | AGPL-3.0 (copyleft, network use triggers) | Proprietary/None (no
-LICENSE file) | Other (user specifies)
+**Question 1 — License:** AGPL-3.0 (copyleft, network use triggers; default for public apps and
+products) | MIT (most permissive; default for libraries and tooling) | Apache-2.0 (permissive +
+patent grant) | Proprietary/None (no LICENSE file) | Other (user specifies)
 
 **Question 2 — Destination:** Where does this repo live?
 - **Public GitHub** — `gh repo create --public`
@@ -103,7 +103,7 @@ LICENSE file) | Other (user specifies)
 
 Only offer the Unraid option when the `uranus-deploy` skill is installed
 (`~/.claude/skills/uranus-deploy/SKILL.md` exists); otherwise show just Public / Private. That
-skill's gitignored `.env` is the source for the box's SSH target (`URANUS_SSH`) and bare-repo
+skill's gitignored `host.env` is the source for the box's SSH target (`URANUS_SSH`) and bare-repo
 root (`URANUS_GIT_ROOT`). Never write the address into this skill or into generated public files.
 
 When **Public** is chosen (or a private repo is being flipped), read
@@ -438,7 +438,7 @@ visibility flip, print the flip command from `references/going-public.md` sectio
 ### Unraid destination (personal self-hosted)
 
 Bare git over SSH on the Unraid box (LAN-only). Take `<ssh-target>` (user@host) and `<git-root>`
-(the directory the box's existing bare repos live in) from the `uranus-deploy` skill's `.env`
+(the directory the box's existing bare repos live in) from the `uranus-deploy` skill's `host.env`
 (`URANUS_SSH`, `URANUS_GIT_ROOT`). The remote repo doesn't exist yet, so the first command
 initializes it on the box, then wires the remote and pushes. Substitute `<name>`.
 

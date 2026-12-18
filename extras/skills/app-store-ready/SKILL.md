@@ -24,9 +24,8 @@ allowed-tools:
   - WebFetch
   - mcp__brave-search__brave_web_search
   - mcp__brave-search__brave_news_search
-  - mcp__plugin_perplexity_perplexity__perplexity_search
-  - mcp__plugin_perplexity_perplexity__perplexity_research
-  - mcp__plugin_perplexity_perplexity__perplexity_ask
+  - mcp__brave-search__brave_llm_context
+  - mcp__brave-search__brave_answers
 ---
 
 # App Store Ready
@@ -59,8 +58,8 @@ from Step 2 to the local metadata files found in Step 0 (e.g. `fastlane/metadata
 `subtitle.txt`, `keywords.txt`, `description.txt`, `promotional_text.txt`). It never edits code,
 assets, or Info.plist. If no local metadata files exist, output the optimized values in the report instead.
 
-**Web search rule** (Steps 2 and 4): use the best available web search tool — Perplexity MCP if
-present, else WebSearch, else any search MCP (e.g. brave-search).
+**Web search rule** (Steps 2 and 4): use the best available web search tool — Brave Search MCP if
+present, else WebSearch, else any search MCP.
 
 ## Step 0: Discover the Project
 

@@ -65,8 +65,9 @@ scaffold the file through the `agents-md` skill first.
 
 **Exception:** an `AGENTS.md` that is loaded globally gets the note in `CLAUDE.md`
 instead. Otherwise every session in every project would read it. A file is loaded globally
-if `~/.claude/CLAUDE.md` imports it or `~/.codex/AGENTS.md` symlinks to it. Today that is
-`~/memex/AGENTS.md`.
+if `~/.claude/CLAUDE.md` imports it or it is built into `~/.codex/AGENTS.md` (a regular file:
+the canonical file plus a Codex section, written by `bash ~/memex/scripts/sync_codex_agents.sh`).
+Today that is `~/memex/AGENTS.md`.
 
 Insert the note before `## Deploy` if that heading exists, otherwise at the end. Adapt only
 the parenthetical, and drop "or the deploy shape" if the project has no deployment.
