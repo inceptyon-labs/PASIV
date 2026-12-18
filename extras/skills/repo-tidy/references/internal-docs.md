@@ -25,8 +25,8 @@ history goes with it.
   notes, RFCs, ADRs (`adr/`, `docs/decisions/`), roadmaps, research, meeting notes
 - Work in flight: TODO.md, NOTES.md, HANDOFF*.md, PLAN*.md, scratch files
 - Audit, review and run reports: security scans, code-review output, perf runs, token metrics
-- Product and design-tool inputs: DESIGN.md, PRODUCT.md, `docs/design-system*`. impeccable,
-  design-pipeline and `/kick` read them from the working copy, so they keep working untracked
+- Product and design-tool inputs: DESIGN.md, PRODUCT.md, `docs/design-system*`. impeccable
+  and `/kick` read them from the working copy, so they keep working untracked
 - Runbooks for the maintainer's own infrastructure (deploying to their own server, recovery
   steps that name hosts). A self-hosting guide written for users is public.
 

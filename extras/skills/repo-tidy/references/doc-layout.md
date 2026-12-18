@@ -10,7 +10,7 @@ doesn't rename files except to resolve a collision.
 **Root files that GitHub, package registries or tools look for at the root:** `README*`,
 `LICENSE*`, `CHANGELOG*`, `CONTRIBUTING*`, `SECURITY*`, `CODE_OF_CONDUCT*`, agent files
 (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `WARP.md`, `.cursorrules`, `.windsurfrules`), `DESIGN.md`
-and `PRODUCT.md` (impeccable and design-pipeline read them from the root), `llms.txt`. A
+and `PRODUCT.md` (impeccable reads them from the root), `llms.txt`. A
 duplicated agent file is Phase 3's job (`agents-md`), not a move. A symlink to AGENTS.md is a
 pointer, not a duplicate.
 
