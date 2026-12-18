@@ -131,7 +131,7 @@ No `.pasiv.yml` defaults to Local Markdown (zero-dependency). GitHub and Beans a
 | `/reflect` | Memory / feedback | Persist durable facts, corrections, and reusable workflows from the session (also fires from `finish` when `auto_reflect` is on) |
 | `/review [profile]` | - | Review the diff at a chosen depth: `quick`/`standard`/`fast`/`deep`/`codex` |
 
-**Standalone utilities** live in the separate **`pasiv-extras`** plugin (`/plugin install pasiv-extras@pasiv`) so they don't load into every session: `/repo-scan` (security vetting), `/repo-tidy` (first-push prep and maintenance pass; `/repo-ready` is an alias for its first-push mode), `/app-store-ready` (submission validator + ASO), `/de-vibe` (strip AI tells), `/humanizer` (de-slop a document), `/fable-audit` (deep risk audit), `/agents-md` (AGENTS.md scaffold/audit), `/codex-image` (image generation via Codex CLI), plus personal helpers (`/acp`, `/acpd`, `/uranus-deploy`).
+**Standalone utilities** live in the separate **`pasiv-extras`** plugin (`/plugin install pasiv-extras@pasiv`) so they don't load into every session: `/repo-scan` (security vetting), `/repo-tidy` (first-push prep and maintenance pass; `/repo-ready` is an alias for its first-push mode), `/app-store-ready` (submission validator + ASO), `/de-vibe` (strip AI tells), `/humanizer` (de-slop a document), `/fable-audit` (deep risk audit), `/agents-md` (AGENTS.md scaffold/audit), `/codex-image` (image generation via Codex CLI), `/dependabot-prs` (build, test and merge Dependabot PRs), plus personal helpers (`/acp`, `/acpd`, `/uranus-deploy`).
 
 ## Workflow patterns
 
@@ -435,6 +435,7 @@ Standalone utilities ship as a **separate plugin** so the core workflow stays le
 | `/fable-audit` | Judgment-led deep audit of auth, data isolation, money movement, key exposure, shared state |
 | `/agents-md` | Scaffold or audit a project's AGENTS.md / CLAUDE.md |
 | `/codex-image` | Image generation via the Codex CLI (icons, logos, graphics, transparent PNGs) |
+| `/dependabot-prs` | Build and test each open Dependabot PR locally, squash-merge passing minor/patch bumps, migrate majors and leave them open |
 | `/acp`, `/acpd`, `/uranus-deploy` | Personal helpers: commit-and-push, merge-and-delete-branch, deploy to a home server |
 
 Enable or disable them per project or on demand; the core `pasiv` plugin never depends on them.
@@ -675,6 +676,7 @@ extras/                         # pasiv-extras plugin — ad hoc utilities
     ├── fable-audit/            # /fable-audit (deep risk audit)
     ├── agents-md/              # /agents-md (AGENTS.md scaffold/audit)
     ├── codex-image/            # /codex-image (image generation)
+    ├── dependabot-prs/         # /dependabot-prs (test and merge dependency PRs)
     └── acp/, acpd/, uranus-deploy/  # personal helpers
 
 docs/
