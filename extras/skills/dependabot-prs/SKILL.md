@@ -57,3 +57,4 @@ Jason's repos run only secret scanning in CI, so a green check proves nothing. E
 - What merged, with versions.
 - What you fixed.
 - What is left open, and why.
+- If a step in this skill was wrong, out of date, missing or had to be worked around (a command that failed as written, a rule that didn't fit the repo, a case it doesn't cover), add a line starting `Skill feedback:` that names the step and what happened instead. Leave it out if nothing was wrong. Don't edit the skill yourself.
