@@ -33,15 +33,17 @@ Jason's repos run only secret scanning in CI, so a green check proves nothing. E
 3. **Find the real gate.**
    - Take the full build and test commands from README, AGENTS.md, package.json, Cargo.toml or Package.swift.
    - Include the native builds the repo has, such as `src-tauri`, the Rust workspace or the Xcode scheme.
+   - A Swift package that declares no macOS platform does not build with `swift build` on the host. Build it with `xcodebuild -scheme <scheme>` and a destination it supports.
 4. **Check main first.**
    - Pull main and run the gate.
    - If main is broken, find which merged bump caused it, fix it on a branch and open a PR. Own that PR; don't merge it yourself.
 5. **Work through the PRs one at a time, oldest first:**
    1. Check out the branch.
    2. If it conflicts, comment `gh pr comment <n> -R <owner/repo> --body "@dependabot rebase"`. Then wait until `gh pr view <n> -R <owner/repo> --json headRefOid,mergeable` shows a new head and `MERGEABLE`.
-   3. Run the full gate.
-   4. Merge, fix, or leave the PR open, following the standing approval above.
-   5. After each merge, test the next PR against the updated main.
+   3. **Check for other pins of the same package.** Dependabot updates one directory. Search the other manifests (`Package.swift`, `package.json`, `Cargo.toml`, the Xcode project) for the package; if any pins the old exact version, make the same bump there on the Dependabot branch before you run the gate.
+   4. Run the full gate.
+   5. Merge, fix, or leave the PR open, following the standing approval above.
+   6. After each merge, test the next PR against the updated main.
 6. **Own every PR you leave open** until it is ready to merge: watch its checks and reviews, and fix what fails.
 
 ## Never
