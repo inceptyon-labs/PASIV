@@ -57,3 +57,11 @@ regexes = [
   '''(?i)^[a-z0-9_-]{0,12}(x{6,}|\*{4,}|\.{4,})[x*._-]*$''',
   '''^(<[^>]+>|\$\{[^}]+\}|\{\{[^}]+\}\}|%[A-Z_]+%)$''',
 ]
+
+# Public on-chain addresses that trip generic-api-key through a "token" variable
+# name. Exact values only, so nothing else is suppressed.
+[[allowlists]]
+description = "Known public on-chain addresses"
+regexes = [
+  '''^9gtczc83Potty656ZsJWPHKxMugaGvQtnoNHAcZCpump$''',  # GUGO token mint
+]

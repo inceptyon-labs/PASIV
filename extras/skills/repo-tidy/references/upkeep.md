@@ -31,10 +31,10 @@ changes no setting, and where a phase says to invoke another skill it prints "wo
 Start the ledger before Phase 1:
 
 ```bash
-bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy inventory readme agents-md internal-docs stale-docs doc-layout deploy hadolint issue-closeout diagram github-settings about zizmor pinact gitleaks-setup scorecard logo tars wiki memory hygiene dead-code unused-assets clutter de-vibe secret-gate live-check --tools gitleaks trufflehog zizmor pinact hadolint scorecard gh sqlite3
+bash "$SKILL_DIR/scripts/runlog.sh" start repo-tidy inventory readme agents-md agent-config internal-docs stale-docs doc-layout deploy hadolint issue-closeout diagram github-settings about zizmor pinact gitleaks-setup scorecard logo tars wiki memory hygiene dead-code unused-assets clutter de-vibe secret-gate live-check --tools gitleaks trufflehog zizmor pinact hadolint scorecard gh sqlite3
 ```
 
-Checks by phase: 1 `inventory` · 2 `readme` · 3 `agents-md` · 3b `internal-docs` · 4
+Checks by phase: 1 `inventory` · 2 `readme` · 3 `agents-md`, `agent-config` · 3b `internal-docs` · 4
 `stale-docs` · 4b `doc-layout` · 5 `deploy`, `hadolint`, `issue-closeout` · 5b `diagram` · 5c `github-settings`, `about`, `zizmor`, `pinact`,
 `gitleaks-setup`, `scorecard` · 6 `logo` · 7 `tars` · 8 `wiki` · 9 `memory` · 10 `hygiene` · 10b
 `dead-code`, `unused-assets`, `clutter`, `de-vibe` · 11 `secret-gate`, `live-check`. Each
@@ -85,6 +85,33 @@ Invoke the `agents-md` skill in audit mode and apply its findings. Its rules alr
 one-line `CLAUDE.md` pointer, dead references, and derivable facts. Do not repeat that work
 here. If the project has no AGENTS.md and is one the user works on with agents, scaffold it
 through that skill.
+
+### Agent config
+
+`agents-md` reads instruction files only. Check the settings beside them:
+
+```bash
+for f in .claude/settings.json .claude/settings.local.json .mcp.json; do
+  [ -e "$f" ] || continue
+  { [ -s "$f" ] && jq -e 'type == "object"' "$f" >/dev/null 2>&1; } || { echo "$f: EMPTY OR INVALID"; continue; }
+  jq -r --arg f "$f" '
+    ((.permissions.allow // [])[] | select(test("^Bash(\\(:?\\*\\))?$|^Bash\\((sudo|env|npx|bunx|bash|sh|zsh|node|python3?|docker exec|ssh|eval|xargs)[ :]*\\*")) | "\($f): BROAD ALLOW \(.)"),
+    ((.hooks // {}) | to_entries[] | .key as $e | .value[]?.hooks[]? | select(.command) | "\($f): HOOK \($e) \(.command)"),
+    ((.mcpServers // {}) | to_entries[] | "\($f): MCP \(.key) \((.value.url // .value.command // "?") | sub("[?].*"; ""))")' "$f"
+done
+echo "MCP ask/deny rules:"; for f in .claude/settings.json .claude/settings.local.json ~/.claude/settings.json; do [ -s "$f" ] && jq -r '.permissions | ((.ask // []) + (.deny // []))[] | select(startswith("mcp__"))' "$f" 2>/dev/null; done
+find .claude/commands -type f 2>/dev/null; true
+```
+
+- **Empty or invalid file**: `git rm` a tracked empty one. For invalid JSON, fix an obvious typo; otherwise report it: its settings may not be applied.
+- **Hook**: its program must be on `PATH` and any script it names must exist. A dead hook goes under Follow-ups.
+- **Broad allow**: it lets any code run without a prompt. Name the narrower rule that covers what the project runs (`Bash(node scripts/build.mjs *)`).
+- **MCP server that can write** (trading, payments, databases, code hosts, chat) with no `mcp__<server>` rule above: report it with the `ask` rule that would cover it.
+- **Leftover commands**: files in `.claude/commands/` that are tests, placeholders or for a retired tool.
+
+Report the last four; don't edit them. Permission rules and MCP servers are the user's decision, and
+unattended runs may depend on them. Record `RUNLOG done agent-config "<n findings>"`, or
+`RUNLOG skip agent-config "no agent settings"` when none of these files exist.
 
 ## Phase 3b: Internal docs
 
@@ -310,6 +337,7 @@ nothing to report, and give each follow-up its own bullet:
 **Repo tidy: <name>**
 
 - **Fixed:** README (3 paths, port), AGENTS.md (2 dead refs), docs/runbook.md
+- **Agent config:** removed empty .claude/settings.json; 1 broad allow, 1 write-capable MCP server with no ask rule (follow-ups)
 - **Untracked (internal, kept on disk):** docs/designs/ (4), NOTES.md; .gitignore +2 rules; in 17 commits of history
 - **Archived:** docs/archive/2026-03-04-runbook-v1.md (local), scripts/archive/deploy-old.sh
 - **Moved:** ARCHITECTURE.md → docs/architecture.md, guides/ → docs/guides/ (7 links updated)

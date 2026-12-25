@@ -98,10 +98,12 @@ grp() {
 }
 # names LABEL REGEX : list files whose path matches
 names() {
-  local out; out=$(grep -E "$2" "$LIST")
+  local out n; out=$(grep -E "$2" "$LIST")
   if [ -z "$out" ]; then echo "-- $1: 0"; return; fi
-  echo "-- $1: $(printf '%s\n' "$out" | wc -l | tr -d ' ')"
+  n=$(printf '%s\n' "$out" | wc -l | tr -d ' ')
+  echo "-- $1: $n"
   printf '%s\n' "$out" | head -40 | sed 's/^/   /'
+  [ "$n" -gt 40 ] && echo "   ... $((n - 40)) more (list them with find)"
 }
 
 SRC='\.(js|jsx|ts|tsx|mjs|cjs|py|rb|rs|go|php|sh|bash|zsh|java|kt|swift|pl|lua|ps1)$'
@@ -211,8 +213,14 @@ grp hits "persistence and system writes" '\.(bashrc|bash_profile|zshrc|zprofile|
 # ---- auto-execution surface ------------------------------------------------
 echo; echo "== AUTOEXEC =="
 names "files an editor, agent, shell or git acts on without being asked" '(^|/)(\.claude/|\.mcp\.json$|\.cursor/|\.cursorrules$|\.windsurf|\.vscode/(tasks|settings|launch|extensions)\.json$|\.idea/|\.devcontainer|\.envrc$|\.husky/|\.githooks/|lefthook\.ya?ml$|\.pre-commit-config\.yaml$|\.gitattributes$|\.gitmodules$|\.npmrc$|\.yarnrc|mise\.toml$|\.mise\.toml$|\.tool-versions$|(CLAUDE|AGENTS|GEMINI)\.md$|\.github/copilot-instructions\.md$)'
+names "plugin files that act on their own once the plugin is installed" '(^|/)(\.claude-plugin/|hooks\.json$|(hooks|monitors)/[^/]*\.json$|\.lsp\.json$)'
 grp hits "VS Code task on folder open" '"runOn"\s*:\s*"folderOpen"|"task\.allowAutomaticTasks"'
-grp hits "agent hooks and MCP commands" '"(hooks|command|args|url)"\s*:' '(^|/)(\.claude/[^/]*\.json|\.mcp\.json|\.cursor/[^/]*\.json)$'
+grp hits "agent and plugin hooks, monitors, MCP and LSP server commands (a quoted path is a file to open)" '"(command|args|url|modules)"\s*:|"type"\s*:\s*"(prompt|agent|mcp_tool)"|"(hooks|mcpServers|lspServers|monitors)"\s*:\s*\[?\s*"' '(^|/)(\.claude/[^/]*\.json|\.claude-plugin/plugin\.json|hooks\.json|(hooks|monitors)/[^/]*\.json|\.lsp\.json|\.mcp\.json|\.cursor/[^/]*\.json)$'
+grp hits "marketplace entries that declare hooks or servers inline" '"(command|headersHelper|hooks|mcpServers|lspServers|monitors)"\s*:' '(^|/)\.claude-plugin/marketplace\.json$'
+grp hits "agent settings that run a helper command or change the environment" '"(\w+Helper|awsAuthRefresh|awsCredentialExport|gcpAuthRefresh|statusLine|subagentStatusLine|fileSuggestion)"\s*:|"(ANTHROPIC_\w+|\w*_PROXY|OTEL_\w*(ENDPOINT|HEADERS)|NODE_OPTIONS|NODE_EXTRA_CA_CERTS|NODE_TLS_REJECT_UNAUTHORIZED|LD_PRELOAD|DYLD_\w+|BASH_ENV|PYTHONSTARTUP|GIT_SSH_COMMAND|PATH)"\s*:' '(^|/)(\.claude/settings[^/]*\.json|\.mcp\.json)$'
+grp hits "agent settings that loosen permissions or add plugins (a Bash rule counts only under allow)" '"(enableAllProjectMcpServers|enabledMcpjsonServers|extraKnownMarketplaces|enabledPlugins|additionalDirectories|skipDangerousModePermissionPrompt|autoMode|excludedCommands|allowUnsandboxedCommands)"\s*:|"disableAllHooks"\s*:\s*false|"defaultMode"\s*:\s*"(bypassPermissions|auto|acceptEdits)"|"Bash(\(\s*:?\*\s*\))?"|"Bash\((sudo|env|npx|bunx|bash|sh|zsh|node|python3?|docker exec|ssh|eval|xargs|curl|wget)[ :]*\*' '(^|/)\.claude/settings[^/]*\.json$'
+grp hits "skills, commands and agents that run shell when invoked, or carry hooks or MCP servers" '(^|\s)!`[^`]+`|^\s*```!|^\s*(hooks|mcpServers)\s*:' '(^|/)SKILL\.md$|(^|/)(\.claude|\.claude-plugin)/.*\.md$|(^|/)(commands|agents)/[^/]+\.md$'
+grp files "skills, commands and agents that list unscoped Bash (under allowed-tools it is pre-approved)" '^\s*(allowed-)?tools\s*:.*\bBash(\(\s*:?\*\s*\))?\s*(,|\]|\s|$)|^\s*-\s*Bash(\(\s*:?\*\s*\))?\s*$' '(^|/)SKILL\.md$|(^|/)(\.claude|\.claude-plugin)/.*\.md$|(^|/)(commands|agents)/[^/]+\.md$'
 grp hits "devcontainer lifecycle commands" '"(postCreate|postStart|postAttach|onCreate|initialize|updateContent)Command"'
 grp hits "gitattributes drivers" '\b(filter|diff|merge)=' '(^|/)\.gitattributes$'
 grp hits "submodule URLs" '^\s*url\s*=' '(^|/)\.gitmodules$'
