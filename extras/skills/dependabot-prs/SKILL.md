@@ -1,6 +1,6 @@
 ---
 name: dependabot-prs
-description: Handle open Dependabot PRs in one of Jason's repos. Build and test each one locally, because repo CI is secret scanning only. Squash-merge minor/patch bumps that pass; for majors, do the migration and leave the PR open. Use for "dependabot", "dependency PRs", "merge the dependabot prs", "handle the bumps", or a worker task that names Dependabot PR numbers.
+description: Handle open Dependabot PRs in one of Jason's repos. Most repos run only secret scanning in CI, so each bump is built and tested locally unless the repo's own CI builds and tests the pull request. Squash-merge minor/patch bumps that pass; for majors, do the migration and leave the PR open. Use for "dependabot", "dependency PRs", "merge the dependabot prs", "handle the bumps", or a worker task that names Dependabot PR numbers.
 argument-hint: "[owner/repo] [PR numbers]"
 model: sonnet
 user-invocable: true
@@ -8,12 +8,13 @@ user-invocable: true
 
 # Dependabot PRs
 
-Jason's repos run only secret scanning in CI, so a green check proves nothing. Every bump gets built and tested here before it merges.
+Most of Jason's repos run only secret scanning in CI, so a green check there proves nothing. Some have a real CI workflow, so check `.github/workflows` before you pick the gate. Every bump is built and tested, by that CI or here, before it merges.
 
 ## Standing approval (Jason)
 
-- **Minor and patch bumps.** If a bump passes the local gate and GitHub shows `MERGEABLE`, squash-merge it:
-  `gh pr merge <n> -R <owner/repo> --squash --delete-branch`.
+- **Minor and patch bumps.** If a bump passes the gate and GitHub shows `MERGEABLE`, squash-merge it:
+  `gh pr merge <n> -R <owner/repo> --squash --delete-branch --match-head-commit <tested sha>`.
+  Dependabot can rebase a PR while the gate runs. If the merge refuses, the branch moved: re-test the new head.
 - **Major or breaking bumps**, including a 0.x minor bump such as 0.37 to 0.44:
   - Read the release or migration notes.
   - Make the code changes, then build and test.
@@ -34,14 +35,18 @@ Jason's repos run only secret scanning in CI, so a green check proves nothing. E
    - Take the full build and test commands from README, AGENTS.md, package.json, Cargo.toml or Package.swift.
    - Include the native builds the repo has, such as `src-tauri`, the Rust workspace or the Xcode scheme.
    - A Swift package that declares no macOS platform does not build with `swift build` on the host. Build it with `xcodebuild -scheme <scheme>` and a destination it supports.
+   - If a workflow builds and tests on pull requests and is green on this PR, that is the gate. Run locally only what it skips, such as native builds. If the repo has a Dependabot auto-merge workflow, leave the PRs it covers to it.
+   - A fresh worktree has no gitignored build inputs (vendored binaries, generated files). If the gate needs one, build it with the repo's script, or copy it from the main checkout at `~/Development/<repo>` when building it is slow.
+   - Check whether a merge to main deploys (a Cloudflare Workers or Pages check on recent main commits, or a release workflow). If it does, say so in the report, and after the last merge confirm the deploy checks on main passed.
 4. **Check main first.**
    - Pull main and run the gate.
    - If main is broken, find which merged bump caused it, fix it on a branch and open a PR. Own that PR; don't merge it yourself.
+   - If a test fails on main, rerun that suite alone before you call main broken. Timing tests fail when other workers load the machine.
 5. **Work through the PRs one at a time, oldest first:**
    1. Check out the branch.
-   2. If it conflicts, comment `gh pr comment <n> -R <owner/repo> --body "@dependabot rebase"`. Then wait until `gh pr view <n> -R <owner/repo> --json headRefOid,mergeable` shows a new head and `MERGEABLE`.
+   2. If it conflicts, comment `gh pr comment <n> -R <owner/repo> --body "@dependabot rebase"`. Then wait until `gh pr view <n> -R <owner/repo> --json headRefOid,mergeable` shows a new head and `MERGEABLE`. `mergeable` also reads `UNKNOWN` for a few seconds after each merge. Poll until it settles.
    3. **Check for other pins of the same package.** Dependabot updates one directory. Search the other manifests (`Package.swift`, `package.json`, `Cargo.toml`, the Xcode project) for the package; if any pins the old exact version, make the same bump there on the Dependabot branch before you run the gate.
-   4. Run the full gate.
+   4. Run the full gate. Record the head sha (`headRefOid`) you ran it on; the merge command needs it.
    5. Merge, fix, or leave the PR open, following the standing approval above.
    6. After each merge, test the next PR against the updated main.
 6. **Own every PR you leave open** until it is ready to merge: watch its checks and reviews, and fix what fails.
