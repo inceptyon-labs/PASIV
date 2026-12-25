@@ -20,7 +20,8 @@
 #                                branch will be pushed; tags are then skipped.
 # Exit:  0 clean
 #        1 gitleaks found secrets            -> hard stop
-#        2 cannot scan (no gitleaks, not git, shallow clone)
+#        2 cannot scan (no gitleaks, not git, shallow clone, a ref that
+#          doesn't exist, or a git error during the scan)
 #                                            -> a hard stop before a public push
 #        3 no secrets, but files to review   -> read each one before continuing
 
@@ -41,7 +42,20 @@ TOP=$(pwd)
 GITDIR=$(git rev-parse --absolute-git-dir)
 OBJECTS=$(cd "$(git rev-parse --git-path objects)" && pwd)
 GIT="git -c core.quotepath=off"
-REFS="${SECRET_GATE_REFS:---exclude=refs/stash --all}"
+REFS="--exclude=refs/stash --all"
+# Named refs become commit IDs here. In git log, a missing name is an error and
+# a name that is also a file or folder is a path, and gitleaks reports both as
+# "no leaks found".
+if [ -n "${SECRET_GATE_REFS:-}" ]; then
+  # shellcheck disable=SC2086
+  ids=$(git rev-parse $SECRET_GATE_REFS --) || { echo "secret-gate: cannot resolve SECRET_GATE_REFS=\"$SECRET_GATE_REFS\"" >&2; exit 2; }
+  REFS=$(printf '%s\n' "$ids" | grep -vx -- '--' | paste -sd ' ' -)
+fi
+# shellcheck disable=SC2086
+first=$(git rev-list -n 1 $REFS --) || { echo "secret-gate: cannot read the history" >&2; exit 2; }
+if [ -z "$first" ] && [ -n "${SECRET_GATE_REFS:-}" ]; then
+  echo "secret-gate: SECRET_GATE_REFS=\"$SECRET_GATE_REFS\" has no commits to scan" >&2; exit 2
+fi
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 
 # A .gitattributes entry like "config.txt -diff" makes git print "Binary files
@@ -77,7 +91,7 @@ COMMON=(--config "$CONFIG" --redact --verbose --no-banner --no-color ${STRICT[@]
 
 leaks=0
 review=0
-HAS_HEAD=0; git rev-parse --verify -q HEAD >/dev/null && HAS_HEAD=1
+HAS_COMMITS=0; [ -n "$first" ] && HAS_COMMITS=1
 
 fail() { echo "secret-gate: gitleaks failed:" >&2; printf '%s\n' "$1" | tail -5 >&2; }
 
@@ -89,11 +103,15 @@ scan_git() {
   out=$(env "${ENVV[@]}" ${extra[@]+"${extra[@]}"} gitleaks git "${COMMON[@]}" "$@" "$SRC" 2>&1)
   rc=$?
   if [ $rc -ne 0 ] && ! printf '%s\n' "$out" | grep -q '^Fingerprint:'; then fail "$out"; return 2; fi
+  # gitleaks exits 0 when git itself fails partway, so read its log too.
+  if printf '%s\n' "$out" | grep -qE '^[0-9:]+[AP]M ERR ' && ! printf '%s\n' "$out" | grep -q '^Fingerprint:'; then
+    fail "$(printf '%s\n' "$out" | grep -E '^[0-9:]+[AP]M ERR ')"; return 2
+  fi
   printf '%s\n' "$out" | sed -n 's/^Fingerprint: *//p' | sort -u
 }
 
-echo "== HISTORY ($REFS) =="
-if [ $HAS_HEAD -eq 1 ]; then
+echo "== HISTORY (${SECRET_GATE_REFS:-$REFS}) =="
+if [ $HAS_COMMITS -eq 1 ]; then
   # -m: diff merge commits against each parent, or a secret added while
   # resolving a merge is never shown.
   hist=$(scan_git -- --log-opts="$REFS --full-history -m") || exit 2
@@ -166,7 +184,7 @@ collect() {   # stdin: patch text; $1: label when the stream has no commit lines
     keep && /^\+/   { print substr($0, 2) > out }'
 }
 DIFF=(-U0 --no-renames --no-color --no-ext-diff)
-if [ $HAS_HEAD -eq 1 ]; then
+if [ $HAS_COMMITS -eq 1 ]; then
   # shellcheck disable=SC2086
   env "${ENVV[@]}" $GIT log $REFS -p -m --full-history "${DIFF[@]}" --format='commit %H' 2>/dev/null | collect history h
   # shellcheck disable=SC2086
@@ -181,7 +199,7 @@ env "${ENVV[@]}" "${ISO[@]}" $GIT diff --cached --no-renames --numstat 2>/dev/nu
 sort -u "$tmp/binpaths" | grep -viE "$MEDIA" > "$tmp/bin.want"
 toobig=""
 if [ -s "$tmp/bin.want" ]; then
-  { [ $HAS_HEAD -eq 1 ] && env "${ENVV[@]}" $GIT rev-list --objects $REFS 2>/dev/null
+  { [ $HAS_COMMITS -eq 1 ] && env "${ENVV[@]}" $GIT rev-list --objects $REFS 2>/dev/null
     env "${ISO[@]}" $GIT ls-files -s 2>/dev/null | awk '{ sha = $2; sub(/^[^\t]*\t/, ""); print sha " " $0 }'
   } | awk 'NR == FNR { want[$0] = 1; next } { sha = $1; path = substr($0, length(sha) + 2) } path in want && !seen[sha]++ { print sha "\t" path }' "$tmp/bin.want" - > "$tmp/bin.blobs"
   n=0

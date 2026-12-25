@@ -116,7 +116,7 @@ files that are gitignored, and prints locations only, never values. Act on the e
   the key is in history and has to be rotated, then squashed or purged per
   `references/going-public.md` section 1. For a repo that is already public, say the key is
   already exposed. Resume only when the gate passes.
-- **2** — could not scan (gitleaks missing, not a repo, shallow clone). Say why. Hard stop for a
+- **2** — could not scan (gitleaks missing, not a repo, shallow clone, unknown ref). Say why. Hard stop for a
   public repo or Public destination. Otherwise first push asks whether to continue unscanned, and
   upkeep continues and says the run is unscanned.
 - **3** — no secrets, but files to review. Read each listed file, confirm it holds no live
