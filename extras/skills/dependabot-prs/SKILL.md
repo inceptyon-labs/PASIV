@@ -36,6 +36,7 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
    - Include the native builds the repo has, such as `src-tauri`, the Rust workspace or the Xcode scheme.
    - A Swift package that declares no macOS platform does not build with `swift build` on the host. Build it with `xcodebuild -scheme <scheme>` and a destination it supports.
    - If a workflow builds and tests on pull requests and is green on this PR, that is the gate. Run locally only what it skips, such as native builds. If the repo has a Dependabot auto-merge workflow, leave the PRs it covers to it.
+   - A CI job cancelled with no runner assigned (common for macOS runners) tested nothing. Rerun it with `gh run rerun <run id> -R <owner/repo> --failed` and wait. A job that ran and failed is a failure: read the log first. If you rerun it and it passes, name the test in the report as flaky.
    - A fresh worktree has no gitignored build inputs (vendored binaries, generated files). If the gate needs one, build it with the repo's script, or copy it from the main checkout at `~/Development/<repo>` when building it is slow.
    - Check whether a merge to main deploys (a Cloudflare Workers or Pages check on recent main commits, or a release workflow). If it does, say so in the report, and after the last merge confirm the deploy checks on main passed.
 4. **Check main first.**
@@ -48,7 +49,7 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
    3. **Check for other pins of the same package.** Dependabot updates one directory. Search the other manifests (`Package.swift`, `package.json`, `Cargo.toml`, the Xcode project) for the package; if any pins the old exact version, make the same bump there on the Dependabot branch before you run the gate.
    4. Run the full gate. Record the head sha (`headRefOid`) you ran it on; the merge command needs it.
    5. Merge, fix, or leave the PR open, following the standing approval above.
-   6. After each merge, test the next PR against the updated main.
+   6. After each merge, test the next PR against the updated main. Where CI is the gate, its green run predates the merge. Comment `@dependabot rebase` so CI runs on the updated main, or run the gate locally on the PR merged onto main.
 
    If Dependabot closes a PR itself because an earlier merge already brought in its version, there is nothing to merge. List it in the report as closed by Dependabot.
 
