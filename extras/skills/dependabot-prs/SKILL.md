@@ -44,11 +44,15 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
    - If a test fails on main, rerun that suite alone before you call main broken. Timing tests fail when other workers load the machine.
 5. **Work through the PRs one at a time, oldest first:**
    1. Check out the branch.
-   2. If it conflicts, comment `gh pr comment <n> -R <owner/repo> --body "@dependabot rebase"`. Then wait until `gh pr view <n> -R <owner/repo> --json headRefOid,mergeable` shows a new head and `MERGEABLE`. `mergeable` also reads `UNKNOWN` for a few seconds after each merge. Poll until it settles.
+   2. If it conflicts, comment `gh pr comment <n> -R <owner/repo> --body "@dependabot rebase"`. Then wait until `gh pr view <n> -R <owner/repo> --json headRefOid,mergeable` shows a new head and `MERGEABLE`. `mergeable` also reads `UNKNOWN` for a few seconds after each merge. Poll until it settles. While Dependabot rebases, go on to the next PR and come back. When you come back, check `mergeable` again, because a merge in the meantime can conflict it a second time, and run the gate on the new head.
    3. **Check for other pins of the same package.** Dependabot updates one directory. Search the other manifests (`Package.swift`, `package.json`, `Cargo.toml`, the Xcode project) for the package; if any pins the old exact version, make the same bump there on the Dependabot branch before you run the gate.
    4. Run the full gate. Record the head sha (`headRefOid`) you ran it on; the merge command needs it.
    5. Merge, fix, or leave the PR open, following the standing approval above.
    6. After each merge, test the next PR against the updated main.
+
+   If Dependabot closes a PR itself because an earlier merge already brought in its version, there is nothing to merge. List it in the report as closed by Dependabot.
+
+   If the gate is slow and there are several PRs, you may test them stacked in merge order in parallel temporary worktrees: main plus the first PR, main plus the first two, and so on. Merge in that order. After each merge, check that main's tree (`git rev-parse origin/main^{tree}`) equals the tree you tested; if it differs, stop and re-test. If one PR fails, re-test the ones stacked above it without it. Check disk first: every worktree gets its own build output.
 6. **Own every PR you leave open** until it is ready to merge: watch its checks and reviews, and fix what fails.
 
 ## Never
