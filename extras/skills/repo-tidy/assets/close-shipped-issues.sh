@@ -38,12 +38,21 @@ BODY="Fixed in **$VERSION**${BUILD:+ (build $BUILD)}. $WHERE
 
 $MARKER"
 
+ERR=$(mktemp); trap 'rm -f "$ERR"' EXIT
+UNDONE=""
+undone() { say "#$n: $1$(sed -n '1s/^/ /p' "$ERR")"; UNDONE="$UNDONE #$n"; }
+
 for n in $NUMBERS; do
-  info=$(gh api "repos/$REPO/issues/$n" --jq '[.state, (.pull_request != null)] | @tsv' 2>/dev/null) \
-    || { say "#$n: not found, skipped."; continue; }
+  info=$(gh api "repos/$REPO/issues/$n" --jq '[.state, (.pull_request != null)] | @tsv' 2>"$ERR") || {
+    # Only a 404 means there's no such issue.
+    if grep -q 'HTTP 404' "$ERR"; then say "#$n: not found, skipped."; else undone "couldn't be read, nothing posted."; fi
+    continue
+  }
   state=${info%%$'\t'*}; is_pr=${info##*$'\t'}
   [ "$is_pr" = "true" ] && continue
-  if gh api "repos/$REPO/issues/$n/comments" --paginate --jq '.[].body' 2>/dev/null | grep -qF "$MARKER"; then
+  comments=$(gh api "repos/$REPO/issues/$n/comments" --paginate --jq '.[].body' 2>"$ERR") \
+    || { undone "its comments couldn't be read, nothing posted."; continue; }
+  if grep -qF "$MARKER" <<<"$comments"; then
     say "#$n: already has the $VERSION comment."
     continue
   fi
@@ -51,11 +60,15 @@ for n in $NUMBERS; do
     say "#$n ($state): would comment$([ "$state" = "open" ] && echo " and close")."
     continue
   fi
-  gh issue comment "$n" -R "$REPO" --body "$BODY" >/dev/null || { say "#$n: comment failed."; continue; }
+  gh issue comment "$n" -R "$REPO" --body "$BODY" >/dev/null 2>"$ERR" || { undone "comment failed."; continue; }
   if [ "$state" = "open" ]; then
     gh issue close "$n" -R "$REPO" --reason completed >/dev/null && say "#$n: commented and closed." || say "#$n: commented; close failed."
   else
     say "#$n: commented (already closed)."
   fi
 done
+if [ -n "$UNDONE" ]; then
+  say "not done:$UNDONE. Run it again once GitHub answers:"
+  printf '  %s%q %q %q %q\n' "${BUILD:+BUILD=$BUILD }" "$0" "$VERSION" "$WHERE" "$SINCE"
+fi
 exit 0
