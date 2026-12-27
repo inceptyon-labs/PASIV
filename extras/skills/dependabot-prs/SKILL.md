@@ -53,6 +53,8 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
 
    If Dependabot closes a PR itself because an earlier merge already brought in its version, there is nothing to merge. List it in the report as closed by Dependabot.
 
+   Dependabot stops rebasing a PR once someone else has pushed to its branch. Push your own commits (a pin, a fix, a migration) only after any rebase, just before you run the gate. If an edited PR conflicts later, merge main into the branch yourself, or comment `@dependabot recreate` and redo your commit.
+
    If the gate is slow and there are several PRs, you may test them stacked in merge order in parallel temporary worktrees: main plus the first PR, main plus the first two, and so on. Merge in that order. After each merge, check that main's tree (`git rev-parse origin/main^{tree}`) equals the tree you tested; if it differs, stop and re-test. If one PR fails, re-test the ones stacked above it without it. Check disk first: every worktree gets its own build output.
 6. **Own every PR you leave open** until it is ready to merge: watch its checks and reviews, and fix what fails.
 
