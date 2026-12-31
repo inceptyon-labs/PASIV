@@ -702,6 +702,7 @@ docs/
 - Session handoff pattern and per-project CLAUDE.md structure inspired by [Claude Context OS](https://github.com/Arkya-AI/claude-context-os)
 - Beans flat-file task backend powered by [beans](https://github.com/hmans/beans) by [@hmans](https://github.com/hmans)
 - Design system integration powered by [interface-design](https://github.com/Dammyjay93/interface-design) by [@Dammyjay93](https://github.com/Dammyjay93)
+- Made by [Inceptyon Labs](https://inceptyon.io)
 - Name and lore inspired by Christopher Nolan's *Inception* (2010)
 
 ---
