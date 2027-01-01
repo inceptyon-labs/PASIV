@@ -55,4 +55,9 @@ the script in, so agents writing fix commits include it.
   release script's production path (`git tag -a "v$VERSION" -m "Release $VERSION"` before the push)
   and tag the current release once, at the commit that shipped it.
 - Test with `DRY_RUN=1 scripts/close-shipped-issues.sh <current-version> "x" <older-tag>` from
-  the project root: it lists what it would post and posts nothing.
+  the project root: it lists what it would post and posts nothing. Every line must name the
+  `owner/repo` of `origin`. A copy without `git remote get-url origin` predates that fix (in a fork,
+  `gh` picks `upstream`): copy the asset over it.
+- After a release, check that each comment URL the script prints starts with
+  `https://github.com/<owner>/<repo>/issues/<n>` for `origin`'s repo. Don't confirm with
+  `gh issue view` without `-R`: in a fork it reads the upstream repo.
