@@ -28,6 +28,7 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
 1. **List the PRs.** If the task names numbers, use those. Otherwise run:
    `gh pr list -R <owner/repo> --app dependabot --json number,title,headRefName,mergeable,labels`.
    Classify each one from its title ("bump X from A to B").
+   A grouped PR ("bump the X group with N updates") has no versions in its title. Read its members from the body (`gh pr view <n> -R <owner/repo> --json body`) and classify each one. The PR is as big as its biggest member: one major or 0.x minor member makes the whole PR a major. Read the body again after a rebase.
 2. **Check disk and toolchain.**
    - Run `df -h ~`. Keep all build output (node_modules, target/, DerivedData) inside this workspace; Rust targets can reach tens of GB.
    - Use the Node/npm, Rust or Xcode versions the repo pins (`.nvmrc`, `engines`, `rust-toolchain.toml`).
