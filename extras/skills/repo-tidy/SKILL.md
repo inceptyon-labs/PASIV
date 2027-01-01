@@ -199,6 +199,6 @@ private goes in the summary. These are settings, not files, so they apply withou
 When the project has a logo (`assets/logo.*`, `.github/logo.*`, `static/logo.*`, `public/logo.*`):
 - README header: `<p align="center"><img src="<path>" alt="<name>" width="140"></p>` at the top if absent
 - favicon: a `<link rel="icon">` in the web app's HTML shell if it's a web app and has none
-- `unraid-icon.png` at the root for Uranus services (512×512; convert with `sips` or
-  `rsvg-convert` if only an SVG exists)
+- `unraid-icon.png` at the root for Uranus services (512×512; if only an SVG exists,
+  `sips -s format png -z 512 512 <logo>.svg --out unraid-icon.png`)
 - the TARS `icon_path`

@@ -25,9 +25,9 @@ parallel versions of the same topics — that's how tars ended up with a
 contradiction between its own two files.
 
 **Budget.** Target 2–5KB. The file is loaded into every session; every line
-competes with the actual task for attention. mise/AGENTS.md (4.9KB, fully
-verified, zero fluff) is the gold standard — read it if unsure what good
-looks like: `/Users/Jason/Development/mise/AGENTS.md`.
+competes with the actual task for attention. my-codex-mcp/AGENTS.md is the
+gold standard — read it if unsure what good looks like:
+`/Users/Jason/Development/my-codex-mcp/AGENTS.md`.
 
 **Include — only facts an agent cannot derive and will get wrong without:**
 - Build/test commands *with their gotchas*, not bare commands. "No `swift
@@ -121,7 +121,7 @@ and before editing.
 
 1. **Secrets** — flag any credential, connection string, or API key in the
    file. Replace with a placeholder plus a pointer to where the real value
-   lives (`.dev.vars`, server-side `.env`, secret manager), and tell the
+   lives (1Password, referenced from `env.op` / `dev.vars.op` and run with `opr`), and tell the
    user removal doesn't scrub git history — a committed secret needs
    rotating. This is not hypothetical: live database passwords were found
    committed in two of the first nine repos checked.

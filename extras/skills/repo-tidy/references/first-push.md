@@ -14,7 +14,8 @@ write nothing.
 - **Never overwrite an existing file** without explicit confirmation; enhance it instead.
 - **Never run shared-state commands unprompted** (`gh repo create`, a visibility flip, a push to
   a new remote). Print them, then ask.
-- **Never commit.** The setup commands push only what is already committed.
+- **Never commit.** The setup commands push only what is already committed. The one exception is the
+  squash route in `going-public.md`, which makes an `Initial commit` when the user picks it.
 
 ## Run report
 
