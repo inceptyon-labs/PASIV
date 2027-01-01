@@ -181,10 +181,10 @@ below, `L=http://$URANUS_HOST:<lucius port>`.
 10. **Rescan:** `curl -s -X POST -H "Origin: $L" "$L/run/images"` (a POST without that Origin gets 403).
     Other workers may start the same job, and a run that began before your deploy still sees the old
     image: on `$L/system`, check the finished run started after your deploy. Read the counts on `$L/images`.
-11. **Put the fix on main.** A fix deployed from a branch is undone by the next deploy from `main`. With
-    Jason's OK: merge main into the branch, fast-forward main, read `git log -p origin/main..HEAD` for
-    secrets and check that a push doesn't deploy or publish anything, then push. Leave files in the main
-    checkout that aren't yours alone.
+11. **Put the fix on main.** A fix deployed from a branch is undone by the next deploy from `main`. Once
+    the deploy is verified, do this without asking: merge main into the branch, fast-forward main, read
+    `git log -p origin/main..HEAD` for secrets and check that a push doesn't deploy or publish anything,
+    then push. Leave files in the main checkout that aren't yours alone.
 12. **Report:** commit and branch, whether main was merged and pushed, fixable critical and high counts
     before and after with the scan time, how you checked health, and what is left and why (a major bump,
     or no fixed package in the distro yet).
