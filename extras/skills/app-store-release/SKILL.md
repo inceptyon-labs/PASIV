@@ -12,8 +12,8 @@ project and a public repo can't call a path on this Mac. Everything that differs
 `scripts/release.json` and `scripts/release-hooks/`, never into the script bodies. Each installed script's second line
 names the canonical version (`app-store-release <date>`), so drift shows up in a `diff`.
 
-> **Draft status.** `scripts/asc.mjs` is assembled from the Siren, Argo and Ithaca copies and hasn't been run.
-> `deploy.sh` and `whats_new.sh` still need to be assembled (as does `templates/ExportOptions.plist`).
+> `deploy.sh`, `whats_new.sh` and `asc.mjs` are assembled from the Siren, Argo and Ithaca copies and haven't run a real
+> release. On each app's first `--preflight` and `beta` run, compare the result with its old scripts.
 
 ## Pick the mode
 
@@ -36,7 +36,7 @@ names the canonical version (`app-store-release <date>`), so drift shows up in a
 | repo-tidy `assets/close-shipped-issues.sh` | `scripts/close-shipped-issues.sh` | One source, owned by repo-tidy; must resolve the repo from `origin` |
 
 App-specific steps (Argo's relay deploy, Ithaca's VLCKit and IthacaDovi checks) go in `scripts/release-hooks/`, listed
-in `release.json` under `hooks.preflight` or `hooks.preArchive`.
+in `release.json` under `hooks.preflight` or `hooks.preArchive` by file name.
 
 ## The App Store Connect key
 
@@ -49,7 +49,7 @@ ASC_PRIVATE_KEY=op://Dev/<ASC API key item>/private key
 ```
 
 Run everything through `opr` (`opr scripts/deploy.sh prod`). `asc.mjs` reads the three variables. `deploy.sh` writes
-`ASC_PRIVATE_KEY` to a `mktemp` file (mode 600, removed on exit) for xcodebuild's `-authenticationKeyPath`. Never print
+`ASC_PRIVATE_KEY` to a file in a `mktemp` directory (mode 600, removed on exit) for xcodebuild's `-authenticationKeyPath`. Never print
 the variables, write them to the repo or paste them into chat.
 
 ## Install
@@ -61,7 +61,7 @@ the variables, write them to the repo or paste them into chat.
    create on the web (Apps > + > New App).
 3. Write `scripts/release.json` from the template. Ask Jason only for what the project doesn't show (marketing URL,
    external group, whether testers get emails).
-4. Copy the canonical files, `chmod +x`, and add `env.op`. Copy `cliff.toml` from Argo when `notes.source` is `cliff`.
+4. Copy the canonical files, `chmod +x`, add `env.op`, put the team ID in `ExportOptions.plist` and gitignore `build/`. Copy `cliff.toml` from Argo when `notes.source` is `cliff`.
 5. Tags: builds are tagged `build/<n>` (`build/tv/<n>`), releases `v<version>`. An app that has shipped without tags
    gets `v<current version>` once, on the commit that shipped.
 6. `opr scripts/deploy.sh --preflight`. It checks tools, a clean tree, the key, the app record, the tests and the hooks.
@@ -84,7 +84,7 @@ the variables, write them to the repo or paste them into chat.
 - When Jason says to release ("just do a prod deploy"), run it without asking again: `-y`, in the background, output to
   a log. `-y` takes the default bump, which is a patch when `v<current>` already exists.
 - Report from the log: version and build, each `asc:` line, each `issues:` line, and the tags pushed.
-- Exit 3: the first version. Jason adds the in-app purchases on the version page and submits there. Exit 4: another
+- `asc.mjs release` exit 3 (`deploy.sh` still finishes): the first version. Jason adds the in-app purchases on the version page and submits there. Exit 4: another
   version isn't out yet. Give him the rerun command the script printed.
 
 ## Failure modes
