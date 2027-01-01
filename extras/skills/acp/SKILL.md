@@ -67,8 +67,9 @@ file: run `cat .deploy`.
 
 - It holds a path starting with `./` (such as `./scripts/deploy.sh`): run that script from the repo
   root, typed literally. The repo deploys somewhere other than Uranus, such as a Pi on the LAN.
-- Otherwise: `deploy <name>` with the name typed literally (plain `deploy` if the file is empty; it
-  defaults to the repo directory name). This ships the pushed HEAD to Uranus; see the
+- Otherwise: `deploy <name>` with the name typed literally; if the file is empty, `<name>` is
+  the repo name, the main checkout's folder name (plain `deploy` would take a worktree's directory
+  name). This ships the pushed HEAD to Uranus; see the
   `uranus-deploy` skill.
 
 Don't use `deploy $(cat .deploy)` or `$(cat .deploy)`, since command substitution doesn't match the
