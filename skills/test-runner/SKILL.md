@@ -1,6 +1,6 @@
 ---
 name: test-runner
-description: Test runner helper. Runs test suite and reports results. Used by /kick for initial baseline and verification gate.
+description: Test runner helper. Runs test suite and reports results. Used by /kick to re-run the baseline after a baseline fix.
 model: sonnet
 context: fork
 allowed-tools:

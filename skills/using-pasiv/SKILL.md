@@ -46,7 +46,13 @@ When to use EnterPlanMode: only for ad-hoc work that does not fit any PASIV skil
 ### Code Review
 | Skill | When to Use |
 |-------|-------------|
-| `/review [profile]` | Review the branch diff at a chosen depth — `quick` / `standard` / `deep` / `codex`. Profiles are configurable in `.pasiv.yml`. |
+| `/review [profile]` | Review the branch diff at a chosen depth — `quick` / `standard` / `fast` / `deep` / `codex`. Profiles are configurable in `.pasiv.yml`. |
+
+### Testing & Debugging
+| Skill | When to Use |
+|-------|-------------|
+| `/systematic-debugging` | Tests fail or a bug appears. Find the root cause before fixing. |
+| `/test-runner` | Run the test suite and report results |
 
 ### Context Management
 | Skill | When to Use |

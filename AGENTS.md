@@ -4,7 +4,7 @@
 
 ## Invariants
 
-- Skills find their scripts at runtime with `find ~/.claude -name <script> -path "*pasiv*/scripts/*"`, so the install directory name must contain `pasiv`. Never hardcode an absolute script path in a skill.
+- Skills find their scripts with `PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)`, then `$PR/scripts/<script>`. Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}` in the skill text (write it exactly, without a `:-` default); Codex leaves it empty and resolves the repo through the `~/.codex/skills/kick` symlink. Never hardcode an absolute script path in a skill.
 - `extras/skills/` ships in a public repo. Private hosts, IPs and service details stay out of it; `uranus-deploy` keeps its private values in a gitignored `host.env` next to its SKILL.md (not `.env`: agents are denied reading `.env*`).
 - New workflow gates or steps ship as an opt-in `.pasiv.yml` toggle (default off) plus a `/pasiv-init` question, like `workflow.ui_verify` and `verify.command`.
 - `docs/reference/labels.md` and `docs/reference/review-profiles.md` are canonical, but skills carry runtime copies: the label color table in `skills/issue-ops/SKILL.md`, the security patterns in `skills/plan/SKILL.md` and `skills/kick/SKILL.md`. Change them together.

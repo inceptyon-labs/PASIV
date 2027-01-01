@@ -108,8 +108,9 @@ SECURITY_PATTERNS="auth|crypto|password|payment|token|secret|credential|session|
 **If `WORKFLOW_PLAN_APPROVAL` is true — display the plan before asking.** Paste the full plan into your response text, verbatim. **The terminal is the approval surface** and this is the only copy the user ever sees — nothing goes to disk, so there is no file to point at; firing the approval question over an unseen plan is a workflow failure. Then mark it displayed (a PreToolUse hook denies the approval question until this has run):
 
 ```bash
-KS=$(find ~/.claude -name "kick-state.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
-[ -n "$KS" ] && bash "$KS" plan-shown
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+KS="$PR/scripts/kick-state.sh"
+[ -f "$KS" ] && bash "$KS" plan-shown
 ```
 
 Then AskUserQuestion, two questions:

@@ -140,7 +140,7 @@ Then typecheck if the project has one (`tsc --noEmit` / `npm run typecheck` / `m
 4. Make ONE minimal change.
 5. Re-run.
 
-**Three Strikes:** if 3 independent fix attempts fail, STOP — the failure likely signals a design problem, not a bug. Present the three hypotheses + results and ask how to proceed via `AskUserQuestion` (Debug together / Stop), not by ending the turn with a report. This applies to every escalate-to-the-user path above (plan wrong, frontier failure) too. If the answer ends the kick, disarm the Stop hook first: `bash "$(find ~/.claude -name "kick-state.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)" abort` — then stop and explain.
+**Three Strikes:** if 3 independent fix attempts fail, STOP — the failure likely signals a design problem, not a bug. Present the three hypotheses + results and ask how to proceed via `AskUserQuestion` (Debug together / Stop), not by ending the turn with a report. This applies to every escalate-to-the-user path above (plan wrong, frontier failure) too. If the answer ends the kick, disarm the Stop hook first: `PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd); bash "$PR/scripts/kick-state.sh" abort` — then stop and explain.
 
 ## Return — continue, don't stop
 

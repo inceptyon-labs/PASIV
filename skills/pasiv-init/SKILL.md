@@ -79,11 +79,12 @@ If GitHub was selected:
 Find and run the PASIV init script. This creates directories, writes `.pasiv.yml`, and appends the full PASIV section to `CLAUDE.md`.
 
 ```bash
-INIT_SCRIPT=$(find ~/.claude -name "init.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+INIT_SCRIPT="$PR/scripts/init.sh"
 echo "$INIT_SCRIPT"
 ```
 
-If `INIT_SCRIPT` is empty, stop and report: the PASIV plugin scripts directory wasn't found — reinstall the plugin.
+If `INIT_SCRIPT` doesn't exist, stop and report: the PASIV plugin scripts directory wasn't found — reinstall the plugin.
 
 Build the flags string from all choices:
 

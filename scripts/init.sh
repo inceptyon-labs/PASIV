@@ -62,7 +62,7 @@ EOF
   beans)
     if ! command -v beans &>/dev/null; then
       echo "ERROR: beans CLI not found. Install it first:"
-      echo "  npm install -g @beans-lang/cli"
+      echo "  brew install hmans/beans/beans"
       echo "Then run this script again."
       exit 1
     fi

@@ -61,9 +61,9 @@ A pass names an `engine`; how that engine is invoked depends on the **host** PAS
 | `engine` | under Claude Code | under Codex |
 |----------|-------------------|-------------|
 | `claude` | **Task subagent** at `model` — in-process, native | shell **`claude -p`** with brief+diff — external reviewer |
-| `codex` | **`mcp__my-codex-mcp__codex`** MCP (CLI fallback: `codex exec`) | **native** — Codex reviews directly (it is the running agent) |
+| `codex` | **`mcp__my-codex-mcp__codex_review`** / **`__codex`** MCP (CLI fallback: `codex exec`) | **native** — Codex reviews directly (it is the running agent) |
 
-The brief and the severity rules are identical across transports — only delivery changes. So **one profile runs both directions**: under Codex, `engine: claude` makes Claude the reviewer; under Claude Code, `engine: codex` makes Codex the reviewer.
+The brief and the severity rules are identical across transports — only delivery changes (the codex transport gets paths instead of the diff). So **one profile runs both directions**: under Codex, `engine: claude` makes Claude the reviewer; under Claude Code, `engine: codex` makes Codex the reviewer.
 
 ## Skip path
 
@@ -89,7 +89,7 @@ Classify each finding: blocker | important | nit. Return findings only — no pr
 ```
 
 - **claude transport** — subagent (Claude Code) or `claude -p "<brief>\n\n<diff>"` (Codex): pass the brief + diff.
-- **codex transport** — MCP `codex` (Claude Code) with `code`=diff / `prompt`=brief / `context`="pass N of <profile>"; or native review (Codex). Codex MCP/CLI times out on large inputs — chunk a big diff.
+- **codex transport** — under Claude Code, Codex opens files itself, so pass paths, never pasted code or diffs. Prefer MCP `codex_review` with `target`="base", `base`="main", `cwd`=repo root. It takes no `instructions`; when the pass needs the brief (e.g. checking acceptance criteria that no other pass checks), use MCP `codex` with `prompt`=brief plus BASE/HEAD and the changed file paths / `context`="pass N of <profile>". Under Codex, review natively. Codex calls time out after 20 minutes by default.
 
 **Concurrent group (`fast`, or a `parallel:` list in a custom profile):** both reviewers get the **same** BASE/HEAD and diff. Under Claude Code, dispatch the claude subagent with `run_in_background: true`, run the codex MCP call while it works, then join. Merge the findings, dedupe (same file:line + same defect = one finding, keep the higher severity), then do **one** fix round for the group.
 

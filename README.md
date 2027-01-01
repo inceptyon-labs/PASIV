@@ -588,7 +588,7 @@ The flow runs on **Opus** as a lean coordinator that dispatches **Sonnet** subag
 Issues are **automatically added** to a GitHub Project board (when using the GitHub backend).
 
 - **Auto-creates project** named after your repo (on first `/issue`, `/parent`, or `/backlog`)
-- **Prompts if other projects exist** (choose existing or create new)
+- **Reuses the project** with that name if it already exists, without prompting
 - **Status updates**: Issues move to In Progress/Done automatically
 - **Prioritization**: `/backlog` outputs suggested implementation order
 
@@ -611,7 +611,7 @@ gh auth refresh -s project
 ## Updating
 
 ```bash
-rm -rf ~/.claude/plugins/cache
+rm -rf ~/.claude/plugins/cache/pasiv
 claude plugin update pasiv@pasiv
 ```
 

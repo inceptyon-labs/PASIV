@@ -24,8 +24,9 @@ Each step-skill shares this session's context (`IDENTIFIER`, `WORKFLOW_*`, `REVI
 **The whole kick is ONE continuous turn.** A step's `>>> … COMPLETE <<<` marker is a mid-turn progress line, not a sign-off: the moment a marker prints, invoke the next step's skill in the same turn. The turn ends only after `finish`'s report — a Stop hook bounces anything earlier. Mid-kick questions to the user go through `AskUserQuestion`, never by ending the turn (a pending question doesn't end the turn, so the Stop hook never fights a gate). If the user cancels at any gate or the kick must halt, disarm the hook first, then stop and explain:
 
 ```bash
-KS=$(find ~/.claude -name "kick-state.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
-[ -n "$KS" ] && bash "$KS" abort
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+KS="$PR/scripts/kick-state.sh"
+[ -f "$KS" ] && bash "$KS" abort
 ```
 
 **Never perform a step's work inline instead of invoking its skill** — even when it looks faster. Hand-rolling a step is how its opt-ins (token report, auto-reflect, parent cascade, project-board moves) silently drop. If a step-skill fails to load, say so — don't improvise it.
@@ -37,8 +38,9 @@ KS=$(find ~/.claude -name "kick-state.sh" -path "*pasiv*/scripts/*" 2>/dev/null 
 Load config **deterministically** — never parse the YAML yourself:
 
 ```bash
-CFG=$(find ~/.claude -name "read-config.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
-[ -n "$CFG" ] && bash "$CFG" || echo "read-config.sh not found — using defaults (TASK_BACKEND=local, workflow all true, opt-ins off)"
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+CFG="$PR/scripts/read-config.sh"
+[ -f "$CFG" ] && bash "$CFG" || echo "read-config.sh not found — using defaults (TASK_BACKEND=local, workflow all true, opt-ins off)"
 ```
 
 Store every emitted `KEY=VALUE` as session context (defaults are baked into the script). `IDENTIFIER` is the issue number / bean ID / local ID. Semantics: `COORDINATOR_MODEL` (when set — any frontier model id the host exposes) is used for frontier implementer escalations and substituted for `opus` in built-in review profiles; `TOKEN_REPORT`/`AUTO_REFLECT` fire at finish; `DESIGN_SYSTEM` is the path Step 1.9 loads.
@@ -86,8 +88,9 @@ Invoke the step-skills in order. Each reads the session context above.
 6. **Wrap-up audit:** if `TOKEN_REPORT` is true and the final report above does **not** contain a "Token usage" table, run it now and print the table verbatim:
 
    ```bash
-   TR_SCRIPT=$(find ~/.claude -name "token-report.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
-   [ -n "$TR_SCRIPT" ] && bash "$TR_SCRIPT" "$IDENTIFIER"
+   PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+   TR_SCRIPT="$PR/scripts/token-report.sh"
+   [ -f "$TR_SCRIPT" ] && bash "$TR_SCRIPT" "$IDENTIFIER"
    ```
 
 Done.
@@ -113,8 +116,9 @@ Display the hierarchy with each Task's profile and the per-Task workflow. The ba
 After flattening, register the run length so the Stop hook holds the turn through every task:
 
 ```bash
-KS=$(find ~/.claude -name "kick-state.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
-[ -n "$KS" ] && bash "$KS" set-tasks <leaf task count>
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+KS="$PR/scripts/kick-state.sh"
+[ -f "$KS" ] && bash "$KS" set-tasks <leaf task count>
 ```
 
 - **`WORKFLOW_PLAN_APPROVAL` true** → AskUserQuestion: "Approve with these profiles?" → Yes (autonomous) / Customize profiles / Cancel. Store `REVIEW_PROFILES` map.

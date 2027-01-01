@@ -19,7 +19,7 @@ work for approval. Reflect, sort, persist, report.
 Two triggers, both explicit:
 
 1. The user runs `/reflect`.
-2. A PASIV workflow step invokes it by name — `finish` Step 5 or `kick`'s epic
+2. A PASIV workflow step invokes it by name — `finish` Step 4.5 or `kick`'s epic
    wrap-up when `AUTO_REFLECT` is true and a reflection signal fired.
 
 **Never invoke this on your own initiative.** It is not a background habit at the

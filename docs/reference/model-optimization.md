@@ -67,7 +67,7 @@ Use it while a frontier model is available on your plan, and delete the block wh
 
 ## 1M context gotcha (subscription cost)
 
-The 1M context window is a **session-level beta** (`claude-opus-4-8[1m]`), negotiated when the session connects. It cannot be passed per-message or stripped per-dispatch. A subagent dispatched from a 1M parent **inherits the 1M tier but not the `/extra-usage` entitlement** for its own model. So when `execute` (Opus) dispatches its Sonnet implementer subagent under a 1M session, that worker can fail with `Extra usage is required for 1M context` or meter outside your subscription. There is no per-subagent opt-out (filed and closed not-planned).
+The 1M context window is a **session-level beta** (the `[1m]` suffix on the session model), negotiated when the session connects. It cannot be passed per-message or stripped per-dispatch. A subagent dispatched from a 1M parent **inherits the 1M tier but not the `/extra-usage` entitlement** for its own model. So when `execute` (Opus) dispatches its Sonnet implementer subagent under a 1M session, that worker can fail with `Extra usage is required for 1M context` or meter outside your subscription. There is no per-subagent opt-out (filed and closed not-planned).
 
 **Fix: run the workflow on standard 200k** so every worker stays on subscription. Set the disable flag at launch (it only affects that session, not your global default):
 

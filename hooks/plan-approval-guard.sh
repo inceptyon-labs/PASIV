@@ -21,7 +21,7 @@ STATE=$(bash "$KS" status --cwd "${CWD:-$PWD}" 2>/dev/null)
 printf '%s\n' "$STATE" | grep -q '^ACTIVE=1$' || exit 0
 printf '%s\n' "$STATE" | grep -q '^PLAN_SHOWN=1$' && exit 0
 
-REASON="Denied: the plan has not been displayed to the user. Paste the plan into your response text first — verbatim if short, otherwise the header plus every task's Goal/Files/Acceptance Criteria with a pointer to the saved file. The terminal is the approval surface; the user will not open a file to review a plan. After pasting it, run: bash \"$KS\" plan-shown — then re-ask this question."
+REASON="Denied: the plan has not been displayed to the user. Paste the plan into your response text first — verbatim if short, otherwise the header plus every task's Goal/Files/Acceptance Criteria (the plan is not saved to a file). The terminal is the approval surface. After pasting it, run: bash \"$KS\" plan-shown — then re-ask this question."
 
 jq -n --arg r "$REASON" '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": $r}}'
 exit 0

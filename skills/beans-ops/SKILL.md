@@ -33,6 +33,10 @@ Read `.pasiv.yml` for beans settings:
 
 Normalize beans status in every return: `draft`/`todo` → `open`, `in-progress` → `in-progress`, `completed`/`scrapped` → `closed`.
 
+## Tag Mapping
+
+Beans rejects tags with anything but lowercase letters, numbers and hyphens (first character a letter). Normalize every label before using it as a tag, whether writing or filtering: lowercase it and replace each invalid character with `-` (`priority:high` → `priority-high`, `size:XS` → `size-xs`). When returning tags as labels, reverse it for the `priority-`, `size-` and `area-` prefixes (`area-db` → `area:db`, `size-xs` → `size:XS`), since callers match the colon form.
+
 ## Available Operations
 
 ### create
@@ -45,7 +49,9 @@ Arguments: `"Title" "Body" "labels" "type" [parent]`
 
 # beans takes one --tag per label; LABELS is comma-separated
 TAG_ARGS=()
-for label in $(printf '%s' "$LABELS" | tr ',' ' '); do TAG_ARGS+=(--tag "$label"); done
+for label in $(printf '%s' "$LABELS" | tr ',' ' '); do
+  TAG_ARGS+=(--tag "$(printf '%s' "$label" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9-]/-/g')")
+done
 
 # Without parent:
 beans create "$TITLE" -t $BEANS_TYPE --body "$BODY" "${TAG_ARGS[@]}"
@@ -64,7 +70,7 @@ Arguments: bean ID
 beans show $ID --json
 ```
 
-Extract and return: id, title, status, body, tags, type, parent.
+Extract and return: id, title, status, body, tags (as labels, per Tag Mapping), type, parent.
 
 ### close
 

@@ -21,7 +21,8 @@ allowed-tools:
 **Run all applicable checks with the deterministic runner** — it detects the stack, runs tests/build/lint/typecheck/smoke (incl. `verify.command`) concurrently, and prints ✓/✗ per check plus a final `PASIV_VERIFY_RESULT=` line. Lint is **scoped to the task's changed files** by the runner, so a lint failure is always inside your own diff. Never compose the check commands yourself:
 
 ```bash
-VC=$(find ~/.claude -name "verify-checks.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+VC="$PR/scripts/verify-checks.sh"
 bash "$VC"
 ```
 

@@ -69,8 +69,9 @@ If this task has a parent:
 **If `TOKEN_REPORT` is true:** run the token report:
 
 ```bash
-TR_SCRIPT=$(find ~/.claude -name "token-report.sh" -path "*pasiv*/scripts/*" 2>/dev/null | head -1)
-[ -n "$TR_SCRIPT" ] && bash "$TR_SCRIPT" "$IDENTIFIER"
+PR="${CLAUDE_PLUGIN_ROOT}"; [ -n "$PR" ] || PR=$(cd -P ~/.codex/skills/kick/../.. 2>/dev/null && pwd)
+TR_SCRIPT="$PR/scripts/token-report.sh"
+[ -f "$TR_SCRIPT" ] && bash "$TR_SCRIPT" "$IDENTIFIER"
 ```
 
 The script's stdout table MUST be pasted verbatim into the Step 5 report — the user reads it in the CLI; the history file is the byproduct, not the deliverable. If the script isn't found, say so in the report instead of skipping silently.
