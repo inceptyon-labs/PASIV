@@ -99,7 +99,7 @@ The fact underneath is usually sound. Keep it and remove the dressing.
 
 - **AI vocabulary.** These are tells wherever they cluster. The set shifts by model era, so check all of it:
   - Long-running: additionally, align with, bolstered, comprehensive, crucial, deep dive, delve, embark, enduring, enhance, foster, garner, highlight (verb), holistic, insights, interplay, intricate, key (adjective), landscape (abstract), leverage, meticulous, multifaceted, myriad, navigate (figurative), notably, pivotal, realm, resonate, robust (figurative), seamless, showcase, streamline, tapestry, testament, underscore (verb), utilize, valuable, vibrant.
-  - Newer models (mid-2026 on): quietly, steady, dependable, clearer, practical, matters (as a verb closer), prioritize, echoed, universally, plus "unpack", "surface" (verb), "lean into" and "double down".
+  - Newer models (mid-2026 on): "unpack", "surface" (verb), "lean into" and "double down".
   - Sincerity and weight adverbs: genuinely, truly, deeply, fundamentally, inherently, crucially, importantly, ultimately. Cut them; the sentence keeps its meaning.
   - More than one "Moreover", "Furthermore" or "Additionally" opening a sentence in a paragraph.
   - A formal word that is not on a list is not a tell.
@@ -128,6 +128,7 @@ The fact underneath is usually sound. Keep it and remove the dressing.
 - **Chatbot residue.** "Great question!", "Certainly!", "Of course!", "I hope this helps!", "You're absolutely right!", "Would you like me to...", "Let me know if...", "Here is a...", and reasoning left in the text ("Let me think", "Step 1:", "Breaking this down").
 - **Refusals and cutoff talk.** "As an AI language model", "As of my last update", "While specific details are limited", "not widely documented", "based on available information", "maintains a low profile" and then a guess ("she likely grew up..."). Say what is not known, or cut the sentence.
 - **Placeholders.** `[Your Name]`, `2025-XX-XX`, `INSERT_SOURCE_URL`, `https://example.com/source1`, "(Add your link here)". Never delete silently: list them in your note so the author can fill them.
+- **Links that don't reach the cited thing.** A link or citation titled as a specific page that points to a bare home page or a malformed domain (`youtube.com_`). Don't guess the right URL; list it in the note for the author.
 - **Draft notes left for the author.** Instructions or annotations the model left in the text or in comments: "Add / check / verify / confirm ... before publishing", "Editor note", "Drafting note", "Submission note", "... after the draft is accepted", "... once confirmed / available", "source audit". Like placeholders, never delete silently: list them in your note so the author can act on them.
 - **Change notes that list what was kept or avoided.** Stacked compliance claims in commit messages, PR descriptions and changelogs: "preserved existing structure while improving clarity", "retained X", "avoided changing Y", "added sourced / verified information", "with independent, reliable sources". Say what changed and stop. A person rarely lists what they did not touch.
 - **Summaries of what was just said.** "In summary", "In conclusion", "Overall", a "Conclusion" heading over a restatement, and a heading followed by one line that repeats it.
@@ -206,7 +207,7 @@ Em dashes, adjective triplets, corporate puffery, "In today's fast-paced world",
 
 ## Sources
 
-Reviewed 2026-12-16. Re-check these when the tell lists start to feel stale; word lists age fastest.
+Reviewed 2027-01-01. Re-check these when the tell lists start to feel stale; word lists age fastest.
 
 - Wikipedia, [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing) (WikiProject AI Cleanup): most of groups A to E, the vocabulary eras and the "not tells" list.
 - [blader/humanizer](https://github.com/blader/humanizer) (MIT): the strongest-first ordering, the staging group, the wrong-reader pattern and the fact check.
