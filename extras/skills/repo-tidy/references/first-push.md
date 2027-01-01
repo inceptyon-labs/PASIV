@@ -276,8 +276,10 @@ Generate it with the Codex CLI's built-in image generation (`codex features list
 `image_generation`). The Codex MCP tool runs read-only and cannot save a file, so run the CLI
 from the repo root:
 
+`command` skips the shell alias that runs `codex` with `--dangerously-bypass-approvals-and-sandbox`, which turns off the sandbox.
+
 ```bash
-codex exec -s workspace-write "Generate a logo image for this project using your built-in image generation tool (not SVG, not drawn with code). <what the project is; the mark; the wordmark; colors>. Transparent background, no gradients, no glow, no drop shadow, no extra text. Save the final PNG to .github/logo.png and print its pixel dimensions. Do not modify any other file."
+command codex exec -s workspace-write "Generate a logo image for this project using your built-in image generation tool (not SVG, not drawn with code). <what the project is; the mark; the wordmark; colors>. Transparent background, no gradients, no glow, no drop shadow, no extra text. Save the final PNG to .github/logo.png and print its pixel dimensions. Do not modify any other file."
 ```
 
 Point the brief at the project's own design files (`DESIGN.md`, an app icon, a palette) instead

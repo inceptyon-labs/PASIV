@@ -173,7 +173,7 @@ A verdict without its required evidence counts as INCONCLUSIVE. On INCONCLUSIVE,
 
 **Repro.** For each critical finding, if the repo has a runnable test suite, write one test that demonstrates it and run that test alone. Skip, and say so, when test setup would touch anything real: a `.env` or config pointing at production, real credentials, a device. A repro counts only when setup succeeds and the test fails at the assertion that states the claim; an import error or an unrelated failure is not a repro. Keep the command, the output and the test source for the report so the fix can start from it, then delete the test file and confirm `git status --short` matches step 1.
 
-**Codex (with `--codex`).** For each critical finding, call `mcp__my-codex-mcp__codex` with `cwd` set to the repo and the skeptic brief from step 5. Codex reads the files itself, so paste no code. If the call times out, run it once in the background through the CLI: `codex exec -s read-only -o <scratch file> "<brief>"`. If that also fails, record `Codex: not run`. A Codex disagreement does not drop the finding; read the lines it cites and decide.
+**Codex (with `--codex`).** For each critical finding, call `mcp__my-codex-mcp__codex` with `cwd` set to the repo and the skeptic brief from step 5. Codex reads the files itself, so paste no code. If the call times out, run it once in the background through the CLI: `command codex exec -s read-only -o <scratch file> "<brief>"` (`command` skips the shell alias that runs `codex` with `--dangerously-bypass-approvals-and-sandbox`, which turns off the sandbox). If that also fails, record `Codex: not run`. A Codex disagreement does not drop the finding; read the lines it cites and decide.
 
 ## 8. Report
 

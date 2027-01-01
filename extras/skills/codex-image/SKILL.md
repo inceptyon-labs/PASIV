@@ -21,8 +21,10 @@ long prompts.
 
 ## Generate
 
+`command` skips the shell alias that runs `codex` with `--dangerously-bypass-approvals-and-sandbox`, which turns off the sandbox.
+
 ```bash
-codex exec --skip-git-repo-check --ephemeral -C "<output-dir>" \
+command codex exec --skip-git-repo-check --ephemeral -C "<output-dir>" \
   "Use your image generation tool to create one image and save it to <absolute-output-path> — <prompt>. Do nothing else."
 ```
 
