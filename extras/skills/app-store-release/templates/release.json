@@ -1,0 +1,21 @@
+{
+  "name": "Example",
+  "bundleId": "com.inceptyon.example",
+  "platforms": ["IOS"],
+  "project": { "kind": "xcodegen", "spec": "project.yml", "xcodeproj": "Example.xcodeproj" },
+  "schemes": { "IOS": "Example" },
+  "buildNumber": "increment",
+  "signing": "api-key",
+  "tests": "scripts/test.sh",
+  "pushEntitlement": false,
+  "internalGroup": "Inceptyon",
+  "externalGroup": "External",
+  "quietTesters": false,
+  "marketingUrl": "https://inceptyon.io/example",
+  "notes": {
+    "source": "cliff",
+    "about": "One or two plain sentences on what the app is and who uses it, for the notes prompt.",
+    "audience": "someone with a Plex server"
+  },
+  "hooks": { "preflight": [], "preArchive": [] }
+}

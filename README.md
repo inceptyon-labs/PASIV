@@ -131,7 +131,7 @@ No `.pasiv.yml` defaults to Local Markdown (zero-dependency). GitHub and Beans a
 | `/reflect` | Memory / feedback | Persist durable facts, corrections, and reusable workflows from the session (also fires from `finish` when `auto_reflect` is on) |
 | `/review [profile]` | - | Review the diff at a chosen depth: `quick`/`standard`/`fast`/`deep`/`codex` |
 
-**Standalone utilities** live in the separate **`pasiv-extras`** plugin (`/plugin install pasiv-extras@pasiv`) so they don't load into every session: `/repo-scan` (security vetting), `/repo-tidy` (first-push prep and maintenance pass; `/repo-ready` is an alias for its first-push mode), `/app-store-ready` (submission validator + ASO), `/de-vibe` (strip AI tells), `/humanizer` (de-slop a document), `/fable-audit` (deep risk audit), `/agents-md` (AGENTS.md scaffold/audit), `/codex-image` (image generation via Codex CLI), `/dependabot-prs` (build, test and merge Dependabot PRs), plus personal helpers (`/acp`, `/acpd`, `/uranus-deploy`).
+**Standalone utilities** live in the separate **`pasiv-extras`** plugin (`/plugin install pasiv-extras@pasiv`) so they don't load into every session: `/repo-scan` (security vetting), `/repo-tidy` (first-push prep and maintenance pass; `/repo-ready` is an alias for its first-push mode), `/app-store-ready` (submission validator + ASO), `/de-vibe` (strip AI tells), `/humanizer` (de-slop a document), `/fable-audit` (deep risk audit), `/agents-md` (AGENTS.md scaffold/audit), `/codex-image` (image generation via Codex CLI), `/dependabot-prs` (build, test and merge Dependabot PRs), `/app-store-release` (TestFlight and App Store release scripts), `/second-opinion` (Codex and Fable critique a plan), `/op-secrets` (1Password secrets), `/sunset` (shut down a project), `/user-issue` (handle a user report), plus personal helpers (`/acp`, `/acpd`, `/uranus-deploy`).
 
 ## Workflow patterns
 
@@ -436,6 +436,11 @@ Standalone utilities ship as a **separate plugin** so the core workflow stays le
 | `/agents-md` | Scaffold or audit a project's AGENTS.md / CLAUDE.md |
 | `/codex-image` | Image generation via the Codex CLI (icons, logos, graphics, transparent PNGs) |
 | `/dependabot-prs` | Build and test each open Dependabot PR locally, squash-merge passing minor/patch bumps, migrate majors and leave them open |
+| `/app-store-release` | Install, update or run the TestFlight and App Store release scripts in an Apple app |
+| `/second-opinion` | Codex and Fable critique a plan or decision blind, rebut each other, then a table and recommendation |
+| `/op-secrets` | Save secrets in 1Password, reference them from `env.op`, test with `opr` |
+| `/sunset` | Shut down or archive a project: inventory, stop, back up, delete, record |
+| `/user-issue` | Check a user's report, fix it, draft the reply and say which build has the fix |
 | `/acp`, `/acpd`, `/uranus-deploy` | Personal helpers: commit-and-push, merge-and-delete-branch, deploy to a home server |
 
 Enable or disable them per project or on demand; the core `pasiv` plugin never depends on them.
@@ -677,6 +682,11 @@ extras/                         # pasiv-extras plugin — ad hoc utilities
     ├── agents-md/              # /agents-md (AGENTS.md scaffold/audit)
     ├── codex-image/            # /codex-image (image generation)
     ├── dependabot-prs/         # /dependabot-prs (test and merge dependency PRs)
+    ├── app-store-release/      # /app-store-release (TestFlight + App Store scripts)
+    ├── second-opinion/         # /second-opinion (Codex + Fable critique)
+    ├── op-secrets/             # /op-secrets (1Password secrets)
+    ├── sunset/                 # /sunset (shut down or archive a project)
+    ├── user-issue/             # /user-issue (user reports and replies)
     └── acp/, acpd/, uranus-deploy/  # personal helpers
 
 docs/
