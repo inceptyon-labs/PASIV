@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review the branch diff at a configurable depth. Use for "review", "code review", "codex review", or a named profile (quick/standard/deep/codex). Reads review profiles from .pasiv.yml with built-in fallbacks. Also called by /kick.
+description: Review the branch diff at a configurable depth. Use for "review", "code review", "codex review", "review with codex", "review this with codex", "run it through codex review", "review with fable and codex", "did you review with codex?", or a named profile (quick/standard/fast/deep/codex/fable). Not for plans or decisions with no diff. Reads review profiles from .pasiv.yml with built-in fallbacks. Also called by /kick.
 model: opus
 user-invocable: true
 allowed-tools:
@@ -35,6 +35,7 @@ A profile is an ordered list of passes; each pass is an `engine` plus (for claud
    | `quick` | claude:sonnet | trivial diffs — one cheap pass |
    | `standard` | claude:opus → codex | cross-family diversity |
    | `fast` | claude:opus ∥ codex (concurrent) | same diversity, one round of wall-clock — trades the cascade (pass 2 seeing pass 1's fixes) for speed |
+   | `fable` | claude:fable ∥ codex (concurrent) | Fable's judgment plus cross-family diversity, one round of wall-clock |
    | `deep` | claude:opus → codex → claude:opus | final pass re-checks the cumulative fixes from both prior rounds |
    | `codex` | codex | codex-only |
 
@@ -91,7 +92,7 @@ Classify each finding: blocker | important | nit. Return findings only — no pr
 - **claude transport** — subagent (Claude Code) or `claude -p "<brief>\n\n<diff>"` (Codex): pass the brief + diff.
 - **codex transport** — under Claude Code, Codex opens files itself, so pass paths, never pasted code or diffs. Prefer MCP `codex_review` with `target`="base", `base`="main", `cwd`=repo root. It takes no `instructions`; when the pass needs the brief (e.g. checking acceptance criteria that no other pass checks), use MCP `codex` with `prompt`=brief plus BASE/HEAD and the changed file paths / `context`="pass N of <profile>". Under Codex, review natively. Codex calls time out after 20 minutes by default.
 
-**Concurrent group (`fast`, or a `parallel:` list in a custom profile):** both reviewers get the **same** BASE/HEAD and diff. Under Claude Code, dispatch the claude subagent with `run_in_background: true`, run the codex MCP call while it works, then join. Merge the findings, dedupe (same file:line + same defect = one finding, keep the higher severity), then do **one** fix round for the group.
+**Concurrent group (`fast`, `fable`, or a `parallel:` list in a custom profile):** both reviewers get the **same** BASE/HEAD and diff. Under Claude Code, dispatch the claude subagent with `run_in_background: true`, run the codex MCP call while it works, then join. Merge the findings, dedupe (same file:line + same defect = one finding, keep the higher severity), then do **one** fix round for the group.
 
 `.pasiv.yml` syntax for a custom concurrent group:
 

@@ -129,7 +129,7 @@ No `.pasiv.yml` defaults to Local Markdown (zero-dependency). GitHub and Beans a
 | `/kick next` | - | Work on highest priority ready task |
 | `/handoff` | Handoff doc | Save session context for next session |
 | `/reflect` | Memory / feedback | Persist durable facts, corrections, and reusable workflows from the session (also fires from `finish` when `auto_reflect` is on) |
-| `/review [profile]` | - | Review the diff at a chosen depth: `quick`/`standard`/`fast`/`deep`/`codex` |
+| `/review [profile]` | - | Review the diff at a chosen depth: `quick`/`standard`/`fast`/`deep`/`codex`/`fable` |
 
 **Standalone utilities** live in the separate **`pasiv-extras`** plugin (`/plugin install pasiv-extras@pasiv`) so they don't load into every session: `/repo-scan` (security vetting), `/repo-tidy` (first-push prep and maintenance pass; `/repo-ready` is an alias for its first-push mode), `/app-store-ready` (submission validator + ASO), `/de-vibe` (strip AI tells), `/humanizer` (de-slop a document), `/fable-audit` (deep risk audit), `/agents-md` (AGENTS.md scaffold/audit), `/codex-image` (image generation via Codex CLI), `/dependabot-prs` (build, test and merge Dependabot PRs), `/app-store-release` (TestFlight and App Store release scripts), `/second-opinion` (Codex and Fable critique a plan), `/op-secrets` (1Password secrets), `/sunset` (shut down a project), `/user-issue` (handle a user report), plus personal helpers (`/acp`, `/acpd`, `/uranus-deploy`).
 

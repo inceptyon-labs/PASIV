@@ -10,6 +10,7 @@ A review **profile** is an ordered list of passes; each pass is an `engine` plus
 | `quick` | claude:sonnet | trivial changes |
 | `standard` | claude:opus → codex | most changes (default) |
 | `fast` | claude:opus ∥ codex (concurrent) | same reviewer diversity in one round of wall-clock, no cascade; findings merged and deduped, fixed once |
+| `fable` | claude:fable ∥ codex (concurrent) | Fable's judgment plus cross-family diversity, one round of wall-clock |
 | `deep` | claude:opus → codex → claude:opus | security-critical or large refactors; the final pass re-checks cumulative fixes |
 | `codex` | codex | codex-only |
 
