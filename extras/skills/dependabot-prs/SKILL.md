@@ -39,6 +39,8 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
    - A CI job cancelled with no runner assigned (common for macOS runners) tested nothing. Rerun it with `gh run rerun <run id> -R <owner/repo> --failed` and wait. A job that ran and failed is a failure: read the log first. If you rerun it and it passes, name the test in the report as flaky.
    - A fresh worktree has no gitignored build inputs (vendored binaries, generated files). If the gate needs one, build it with the repo's script, or copy it from the main checkout at `~/Development/<repo>` when building it is slow.
    - Check whether a merge to main deploys (a Cloudflare Workers or Pages check on recent main commits, or a release workflow). If it does, say so in the report, and after the last merge confirm the deploy checks on main passed.
+   - `gh pr merge` does not deploy a repo that has a `.deploy` file in its root. After the last merge, update this worktree to the merged main (`git fetch origin && git switch --detach origin/main`; never touch `~/Development/<repo>` if it is dirty), run `cat .deploy`, and deploy the way `acp` does. A path starting with `./` is a script: run it from the repo root, typed literally. Otherwise run `deploy <name>` with the name typed literally; if the file is empty, `<name>` is the repo name (plain `deploy` would take this worktree's directory name). Don't use `$(cat .deploy)`. Report the deploy result.
+   - If the repo has an `env.op` (or `dev.vars.op`), run the gate commands that need secrets through `opr <cmd>` (`opr -f dev.vars.op <cmd>` for the latter; add `-c` for `wrangler dev`).
 4. **Check main first.**
    - Pull main and run the gate.
    - If main is broken, find which merged bump caused it, fix it on a branch and open a PR. Own that PR; don't merge it yourself.
@@ -49,7 +51,7 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
    3. **Check for other pins of the same package.** Dependabot updates one directory. Search the other manifests (`Package.swift`, `package.json`, `Cargo.toml`, the Xcode project) for the package; if any pins the old exact version, make the same bump there on the Dependabot branch before you run the gate. Check committed lockfiles outside that directory too, such as an Xcode workspace's `Package.resolved`. If one still records the old version, update it with the repo's resolver (for Xcode, `xcodebuild -resolvePackageDependencies`) and commit it on the Dependabot branch.
    4. Run the full gate. Record the head sha (`headRefOid`) you ran it on; the merge command needs it.
    5. Merge, fix, or leave the PR open, following the standing approval above.
-   6. After each merge, test the next PR against the updated main. Where CI is the gate, its green run predates the merge. Comment `@dependabot rebase` so CI runs on the updated main, or run the gate locally on the PR merged onto main.
+   6. After each merge, test the next PR against the updated main. Where CI is the gate, its green run predates the merge. Comment `@dependabot rebase` so CI runs on the updated main (it does not work once someone else has pushed to the branch; see below), or run the gate locally on the PR merged onto main.
 
    If Dependabot closes a PR itself because an earlier merge already brought in its version, there is nothing to merge. List it in the report as closed by Dependabot.
 
