@@ -28,7 +28,7 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
 1. **List the PRs.** If the task names numbers, use those. Otherwise run:
    `gh pr list -R <owner/repo> --app dependabot --json number,title,headRefName,mergeable,labels`.
    Classify each one from its title ("bump X from A to B").
-   A grouped PR ("bump the X group with N updates") has no versions in its title. Read its members from the body (`gh pr view <n> -R <owner/repo> --json body`) and classify each one. The PR is as big as its biggest member: one major or 0.x minor member makes the whole PR a major. Read the body again after a rebase.
+   A grouped PR ("bump the X group with N updates") has no versions in its title. Read its members from the body (`gh pr view <n> -R <owner/repo> --json body`) and classify each one. The PR is as big as its biggest member: one major or 0.x minor member makes the whole PR a major. Read the body again after a rebase. The body can be out of date. Where it differs from the lockfile or manifest diff (`gh pr diff <n> -R <owner/repo>`), the diff is right. A lockfile diff also lists packages the members pull in. Classify only the members the body names.
 2. **Check disk and toolchain.**
    - Run `df -h ~`. Keep all build output (node_modules, target/, DerivedData) inside this workspace; Rust targets can reach tens of GB.
    - Use the Node/npm, Rust or Xcode versions the repo pins (`.nvmrc`, `engines`, `rust-toolchain.toml`).
@@ -52,7 +52,7 @@ Most of Jason's repos run only secret scanning in CI, so a green check there pro
    3. **Check for other pins of the same package.** Dependabot updates one directory. Search the other manifests (`Package.swift`, `package.json`, `Cargo.toml`, the Xcode project) for the package; if any pins the old exact version, make the same bump there on the Dependabot branch before you run the gate. Check committed lockfiles outside that directory too, such as an Xcode workspace's `Package.resolved`. If one still records the old version, update it with the repo's resolver (for Xcode, `xcodebuild -resolvePackageDependencies`) and commit it on the Dependabot branch.
    4. Run the full gate. Record the head sha (`headRefOid`) you ran it on; the merge command needs it.
    5. Merge, fix, or leave the PR open, following the standing approval above.
-   6. After each merge, test the next PR against the updated main. Where CI is the gate, its green run predates the merge. Comment `@dependabot rebase` so CI runs on the updated main (it does not work once someone else has pushed to the branch; see below), or run the gate locally on the PR merged onto main.
+   6. After each merge, test the next PR against the updated main. Where CI is the gate, its green run predates the merge. Comment `@dependabot rebase` so CI runs on the updated main (it does not work once someone else has pushed to the branch; see below), or run the gate locally on the PR merged onto main. If Dependabot has not pushed a new head after 5 minutes, update the branch yourself with `gh pr update-branch <n> -R <owner/repo>`. That commit is yours, so Dependabot will not rebase this PR again.
 
    If Dependabot closes a PR itself because an earlier merge already brought in its version, there is nothing to merge. List it in the report as closed by Dependabot.
 
